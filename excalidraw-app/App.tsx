@@ -149,6 +149,7 @@ import "./index.scss";
 
 import { ExcalidrawPlusPromoBanner } from "./components/ExcalidrawPlusPromoBanner";
 import { AppSidebar } from "./components/AppSidebar";
+import { useChartStorySpike } from "./chartStorySpike";
 
 import type { CollabAPI } from "./collab/Collab";
 
@@ -472,6 +473,9 @@ const ExcalidrawWrapper = () => {
   // collaborators for exercising avatar/UserList UI without a real
   // collab room
   useSimulatedCollaborators(excalidrawAPI);
+
+  // dev-only Chart Story animation spike: `chartStory.start()` in the console
+  useChartStorySpike(excalidrawAPI);
 
   // ---------------------------------------------------------------------------
   // Hoisted loadImages

@@ -25,6 +25,11 @@ export const renderBarChart = (
   y: number,
   colorSeed?: number,
   renderEnvironment?: RenderEnvironment,
+  options?: {
+    /** tag each bar with a stable key so Chart Story can match bars
+     * across steps */
+    storyKeys?: boolean;
+  },
 ): ChartElements => {
   const series = spreadsheet.series;
   const layout = getCartesianChartLayout("bar", series.length);
@@ -74,6 +79,13 @@ export const renderBarChart = (
         y: y - barHeight - layout.gap,
         width: barWidth,
         height: barHeight,
+        ...(options?.storyKeys && {
+          customData: {
+            chartStoryKey: `bar:${
+              spreadsheet.labels?.[categoryIndex] ?? categoryIndex
+            }:${seriesData.title ?? seriesIndex}`,
+          },
+        }),
       });
     }),
   );
