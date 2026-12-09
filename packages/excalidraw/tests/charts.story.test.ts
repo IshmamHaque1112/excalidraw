@@ -1,3 +1,5 @@
+import type { ExcalidrawElement } from "@excalidraw/element/types";
+
 import {
   getChartStoryKey,
   interpolateChartStory,
@@ -5,7 +7,6 @@ import {
 } from "../charts/charts.story";
 
 import type { ChartStoryStep } from "../charts/charts.story";
-import type { ExcalidrawElement } from "@excalidraw/element/types";
 
 const step = (
   title: string,
