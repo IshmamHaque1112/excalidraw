@@ -19,6 +19,7 @@ import type {
   NonDeletedExcalidrawElement,
 } from "@excalidraw/element/types";
 
+import { actionAlignRight } from "../../actions/index";
 import { convertToExcalidrawElements, Excalidraw } from "../../index";
 
 import { API } from "../helpers/api";
@@ -1596,6 +1597,44 @@ describe("arrows in frames", () => {
     expect(arrow.startBinding?.elementId).toBe(rectA.id);
     expect(arrow.endBinding?.elementId).toBe(rectB.id);
     expect(arrow.y).toBe(y + 100);
+    expect(
+      LinearElementEditor.getPointAtIndexGlobalCoordinates(
+        arrow,
+        -1,
+        arrayToMap(h.elements),
+      ),
+    ).toEqual(endPoint);
+  });
+
+  it("should keep an arrow bound to an element in another frame when aligning its frame", () => {
+    const arrow = drawArrowBetweenFrames();
+    expect(arrow.startBinding?.elementId).toBe(rectA.id);
+    const { y } = arrow;
+    const endPoint = LinearElementEditor.getPointAtIndexGlobalCoordinates(
+      arrow,
+      -1,
+      arrayToMap(h.elements),
+    );
+
+    // a loose rectangle, right of everything, that the arrow has nothing to do
+    // with: aligning frame A to it moves frame A (with what's in it) and leaves
+    // frame B (and rectB, the arrow is bound to) where it is
+    const rectC = API.createElement({
+      type: "rectangle",
+      x: 900,
+      y: 0,
+      width: 50,
+      height: 50,
+    });
+    API.setElements([...h.elements, rectC]);
+    API.setSelectedElements([frameA, rectC]);
+    API.executeAction(actionAlignRight);
+
+    expect(h.app.scene.getElement(frameA.id)?.x).toBe(650);
+    expect(h.app.scene.getElement(frameB.id)?.x).toBe(500);
+    expect(arrow.startBinding?.elementId).toBe(rectA.id);
+    expect(arrow.endBinding?.elementId).toBe(rectB.id);
+    expect(arrow.y).toBe(y);
     expect(
       LinearElementEditor.getPointAtIndexGlobalCoordinates(
         arrow,
