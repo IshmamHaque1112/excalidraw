@@ -32,3 +32,4 @@ Have fun building!
 Each of us keeps a personal page with our ideas, fixes and test results:
 
 - **Abheeshu:** [abheeshu/README.md](abheeshu/README.md): Avni's mission, the watermark work, test results and the Trello board.
+- **Ishmam:** [ishmam/README.md](ishmam/README.md): the corner watermark, hover tooltip, Share button, Faint/Medium/Strong levels and README badge, each on its own branch, with test results.

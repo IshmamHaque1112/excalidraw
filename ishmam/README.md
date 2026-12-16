@@ -1,0 +1,102 @@
+# Ishmam's Excalidraw notebook
+
+My log for the Excalidraw client project: what I built for Avni's brand-visibility mission, how I tested it, and what's next.
+
+- **My GitHub:** [@IshmamHaque1112](https://github.com/IshmamHaque1112)
+- **My fork of Excalidraw:** [IshmamHaque1112/excalidraw](https://github.com/IshmamHaque1112/excalidraw)
+- **My pull requests to Excalidraw:** [open and past PRs](https://github.com/excalidraw/excalidraw/pulls?q=is%3Apr+author%3AIshmamHaque1112)
+- **The client's mission and KPI:** see [Abheeshu's page](../abheeshu/README.md#the-clients-mission).
+
+---
+
+## What I built: December 16, 2026
+
+Avni wants every exported drawing to carry visible, hard-to-crop, removable Excalidraw attribution that links back where it can. I started from the open draft PR [#12185](https://github.com/excalidraw/excalidraw/pull/12185) (an "excalidraw.com" badge below the drawing) and built on it, with Lady D's ideas list as the guide. **Each feature is on its own branch** in my fork; each branch builds on the one before it.
+
+| Branch | What it adds | Lady D's idea |
+|---|---|---|
+| [`feature/watermark-corner`](https://github.com/IshmamHaque1112/excalidraw/tree/feature/watermark-corner) | The badge moves **inside the drawing, into the first free corner** (bottom-right, bottom-left, top-right, top-left), flush with the drawing's edge, so cropping it out also cuts the drawing. Never covers a shape; falls back to the strip below when every corner is busy. Text: **"Generated in Excalidraw"**. | Mark on PNG/SVG exports |
+| [`feature/watermark-hover-tooltip`](https://github.com/IshmamHaque1112/excalidraw/tree/feature/watermark-hover-tooltip) | Hovering the badge link shows **"Open in Excalidraw"** (SVG, and pasted images where the app shows link titles). | Clickable SVG link |
+| [`feature/share-image`](https://github.com/IshmamHaque1112/excalidraw/tree/feature/share-image) | A **Share** button in the export dialog opens the system share sheet with the watermarked PNG. The caption carries the link (`utm_content=share`), since images on social media can't be clicked. Hidden on browsers that can't share files. | Share to X / LinkedIn |
+| [`feature/watermark-intensity`](https://github.com/IshmamHaque1112/excalidraw/tree/feature/watermark-intensity) | **Faint (default, 35%) / Medium (60%) / Strong (100%)** watermark levels in the export dialog, shown under the switch. Also updates the switch's help text for the corner mark. | Three degrees of watermark colouring |
+| [`feature/readme-badge`](https://github.com/IshmamHaque1112/excalidraw/tree/feature/readme-badge) | After **Shareable link**, a **Copy badge** button copies Markdown for an **"Edit in Excalidraw"** badge for GitHub READMEs and docs. It opens the drawing ready to edit. No new upload: it reuses the link the user already created. | README badge, "Remix this drawing" |
+
+### Where the watermark is clickable
+
+| Format | Clickable? |
+|---|---|
+| SVG | ✅ Links to excalidraw.com (`utm_content=svg`), hover shows "Open in Excalidraw" |
+| Copy to clipboard | ✅ When pasted into Google Docs, Notion or Gmail (`utm_content=clipboard`) |
+| Share button | The image isn't, but the caption carries the link (`utm_content=share`) |
+| PNG file | ❌ An image file can't hold a link; the text tells people where it's from |
+
+The **"Give Excalidraw a nod"** switch turns all of it off: no badge, no caption link.
+
+---
+
+## Test results: December 16, 2026
+
+All run on my Windows PC.
+
+### Automated tests
+
+| Test file | Result |
+|---|---|
+| Badge tests (`exportAttribution.test.ts`): corner placement, strip fallback, never covering a shape, SVG link and hover text, three levels, dark mode, clipboard | ✅ 21 / 21 |
+| Share button (`shareImage.test.ts`): only offered where supported, file and caption, no caption with the switch off, closing the share sheet isn't an error | ✅ 4 / 4 |
+| README badge (`readmeBadge.test.tsx`): link keeps the drawing's key out of what servers see, exact Markdown, Copy badge in the real dialog | ✅ 3 / 3 |
+| App-state snapshots (context menu, history, regression, utils export) | ✅ 149 passed, 1 skipped (as before) |
+| Typecheck (`tsc`) | ✅ Clean |
+
+### Hand tests in the app
+
+| What I checked | Result |
+|---|---|
+| Badge goes in an empty corner without making the image bigger | ✅ |
+| Busy drawing falls back to the strip below | ✅ |
+| Light and dark mode | ✅ |
+| Cropping the badge out cuts into the drawing (before/after) | ✅ |
+| Clicking the badge in an exported SVG opens excalidraw.com; clicking the drawing does nothing | ✅ |
+| Copy to clipboard includes a linked image with the "Open in Excalidraw" title | ✅ |
+| Faint, Medium and Strong exports | ✅ |
+| Share button hidden where file sharing isn't supported; sends the PNG + caption where it is | ✅ (simulated share sheet) |
+| Watermark switch off: no badge, no share caption | ✅ |
+
+### Not tested yet
+
+- **The real Windows share sheet** and how each app handles the caption.
+- **The README badge on a live site:** shareable links are turned off in the local dev server.
+- **Notion paste.**
+
+---
+
+## Screenshots
+
+| | |
+|---|---|
+| ![01](screenshots/01-export-dialog-switch-and-watermark-levels.png) 01: Export dialog: switch and Faint/Medium/Strong | ![02](screenshots/02-generated-in-excalidraw-in-free-corner.png) 02: "Generated in Excalidraw" in a free corner |
+| ![03](screenshots/03-watermark-closeup-3x.png) 03: Close-up (3× export) | ![04](screenshots/04-faint-medium-strong-levels.png) 04: The three levels |
+| ![05](screenshots/05-before-after-crop-light.png) 05: Before (#12185 strip) vs after (corner), light | ![06](screenshots/06-before-after-crop-dark.png) 06: Same, dark mode |
+| ![07](screenshots/07-share-button-in-export-dialog.png) 07: Share button in the export dialog | |
+
+---
+
+## Overlap with Abheeshu
+
+Abheeshu built the same corner placement independently on [`attribution-corner`](https://github.com/abheeshudhungana-source/excalidraw/tree/attribution-corner), plus KPI tracking tests. We should agree on one corner implementation before suggesting it on #12185. My Share button, watermark levels and README badge can sit on top of whichever we choose.
+
+## What's next
+
+- Agree with the team on one corner implementation.
+- Show Avni the before/after and the three levels; ask whether she wants Faint as the default.
+- Suggest the changes to MITRAKER, the author of #12185, instead of opening a competing PR.
+
+---
+
+## History
+
+| Date | What I did |
+|---|---|
+| Dec 1–6, 2026 | Dogfooded Excalidraw; first fixes: [#12809](https://github.com/excalidraw/excalidraw/pull/12809), [#12814](https://github.com/excalidraw/excalidraw/pull/12814), [#12829](https://github.com/excalidraw/excalidraw/pull/12829), [#12835](https://github.com/excalidraw/excalidraw/pull/12835) (merged Dec 12 as [#13020](https://github.com/excalidraw/excalidraw/pull/13020)). |
+| Dec 7–13, 2026 | 7 more fixes and 7 chart and editor features, each with its own issue and PR. |
+| Dec 16, 2026 | Kickoff with Avni. Tested and reviewed PR #12185, then built the corner watermark, hover tooltip, Share button, watermark levels and README badge, each on its own branch. |
