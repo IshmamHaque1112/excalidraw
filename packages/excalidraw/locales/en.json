@@ -559,6 +559,11 @@
       "shareImage": "Share"
     }
   },
+  "readmeBadge": {
+    "label": "README badge",
+    "button": "Copy badge",
+    "hint": "Paste into a GitHub README or docs page: an \"Edit in Excalidraw\" badge that opens this drawing, ready to edit."
+  },
   "encrypted": {
     "tooltip": "Your drawings are end-to-end encrypted so Excalidraw's servers will never see them.",
     "link": "Blog post on end-to-end encryption in Excalidraw"
