@@ -53,6 +53,7 @@ exports[`exportToSvg > with default arguments 1`] = `
   "exportEmbedScene": false,
   "exportPadding": undefined,
   "exportScale": 1,
+  "exportWatermarkIntensity": "faint",
   "exportWithAttribution": false,
   "exportWithDarkMode": false,
   "fileHandle": null,
