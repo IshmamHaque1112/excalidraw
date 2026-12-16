@@ -20,6 +20,7 @@ Avni wants every exported drawing to carry visible, hard-to-crop, removable Exca
 | [`feature/share-image`](https://github.com/IshmamHaque1112/excalidraw/tree/feature/share-image) | A **Share** button in the export dialog opens the system share sheet with the watermarked PNG. The caption carries the link (`utm_content=share`), since images on social media can't be clicked. Hidden on browsers that can't share files. | Share to X / LinkedIn |
 | [`feature/watermark-intensity`](https://github.com/IshmamHaque1112/excalidraw/tree/feature/watermark-intensity) | **Faint (default, 35%) / Medium (60%) / Strong (100%)** watermark levels in the export dialog, shown under the switch. Also updates the switch's help text for the corner mark. | Three degrees of watermark colouring |
 | [`feature/readme-badge`](https://github.com/IshmamHaque1112/excalidraw/tree/feature/readme-badge) | After **Shareable link**, a **Copy badge** button copies Markdown for an **"Edit in Excalidraw"** badge for GitHub READMEs and docs. It opens the drawing ready to edit. No new upload: it reuses the link the user already created. | README badge, "Remix this drawing" |
+| [`feature/watermark-center`](https://github.com/IshmamHaque1112/excalidraw/tree/feature/watermark-center) | A second watermark **Style: Corner · Center** (Corner stays the default). **Center** draws a large faint **"Excalidraw"** across the middle, **behind the shapes**, so lines and text stay crisp and no crop can remove it. Follows the Faint (8%) / Medium (14%) / Strong (22%) levels; same image size; a link in SVG. | Lady D's center watermark mockup |
 
 ### Where the watermark is clickable
 
@@ -42,7 +43,7 @@ All run on my Windows PC.
 
 | Test file | Result |
 |---|---|
-| Badge tests (`exportAttribution.test.ts`): corner placement, strip fallback, never covering a shape, SVG link and hover text, three levels, dark mode, clipboard | ✅ 21 / 21 |
+| Badge tests (`exportAttribution.test.ts`): corner placement, strip fallback, never covering a shape, SVG link and hover text, three levels, Center style (behind the drawing, centred, linked, levels, PNG), dark mode, clipboard | ✅ |
 | Share button (`shareImage.test.ts`): only offered where supported, file and caption, no caption with the switch off, closing the share sheet isn't an error | ✅ 4 / 4 |
 | README badge (`readmeBadge.test.tsx`): link keeps the drawing's key out of what servers see, exact Markdown, Copy badge in the real dialog | ✅ 3 / 3 |
 | App-state snapshots (context menu, history, regression, utils export) | ✅ 149 passed, 1 skipped (as before) |
@@ -59,6 +60,9 @@ All run on my Windows PC.
 | Clicking the badge in an exported SVG opens excalidraw.com; clicking the drawing does nothing | ✅ |
 | Copy to clipboard includes a linked image with the "Open in Excalidraw" title | ✅ |
 | Faint, Medium and Strong exports | ✅ |
+| Center style: watermark across the middle at all three levels, image size unchanged, no corner badge | ✅ |
+| Center style sits behind the drawing: a line drawn through it stays on top | ✅ |
+| Center style in dark mode | ✅ Works, but **Faint is nearly invisible on dark backgrounds** (to fix) |
 | Share button hidden where file sharing isn't supported; sends the PNG + caption where it is | ✅ (simulated share sheet) |
 | Watermark switch off: no badge, no share caption | ✅ |
 
@@ -77,7 +81,8 @@ All run on my Windows PC.
 | ![01](screenshots/01-export-dialog-switch-and-watermark-levels.png) 01: Export dialog: switch and Faint/Medium/Strong | ![02](screenshots/02-generated-in-excalidraw-in-free-corner.png) 02: "Generated in Excalidraw" in a free corner |
 | ![03](screenshots/03-watermark-closeup-3x.png) 03: Close-up (3× export) | ![04](screenshots/04-faint-medium-strong-levels.png) 04: The three levels |
 | ![05](screenshots/05-before-after-crop-light.png) 05: Before (#12185 strip) vs after (corner), light | ![06](screenshots/06-before-after-crop-dark.png) 06: Same, dark mode |
-| ![07](screenshots/07-share-button-in-export-dialog.png) 07: Share button in the export dialog | |
+| ![07](screenshots/07-share-button-in-export-dialog.png) 07: Share button in the export dialog | ![08](screenshots/08-export-dialog-style-corner-center.png) 08: Style: Corner · Center |
+| ![09](screenshots/09-center-watermark-levels.png) 09: Center watermark, three levels | ![10](screenshots/10-center-watermark-behind-drawing-and-dark.png) 10: Behind the drawing, and dark mode |
 
 ---
 
@@ -87,6 +92,7 @@ Abheeshu built the same corner placement independently on [`attribution-corner`]
 
 ## What's next
 
+- Make the Center watermark a little stronger in dark mode, so Faint stays visible.
 - Agree with the team on one corner implementation.
 - Show Avni the before/after and the three levels; ask whether she wants Faint as the default.
 - Suggest the changes to MITRAKER, the author of #12185, instead of opening a competing PR.
@@ -100,3 +106,4 @@ Abheeshu built the same corner placement independently on [`attribution-corner`]
 | Dec 1–6, 2026 | Dogfooded Excalidraw; first fixes: [#12809](https://github.com/excalidraw/excalidraw/pull/12809), [#12814](https://github.com/excalidraw/excalidraw/pull/12814), [#12829](https://github.com/excalidraw/excalidraw/pull/12829), [#12835](https://github.com/excalidraw/excalidraw/pull/12835) (merged Dec 12 as [#13020](https://github.com/excalidraw/excalidraw/pull/13020)). |
 | Dec 7–13, 2026 | 7 more fixes and 7 chart and editor features, each with its own issue and PR. |
 | Dec 16, 2026 | Kickoff with Avni. Tested and reviewed PR #12185, then built the corner watermark, hover tooltip, Share button, watermark levels and README badge, each on its own branch. |
+| Dec 16, 2026 | Added the Center watermark style from Lady D's mockup, on its own branch. |
