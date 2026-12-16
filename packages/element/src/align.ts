@@ -1,4 +1,8 @@
-import { updateBoundElements } from "./binding";
+import {
+  getFrameArrowIdsToReattach,
+  moveFrameArrows,
+  updateBoundElements,
+} from "./binding";
 import { getCommonBoundingBox } from "./bounds";
 import { getFrameChildren } from "./frameChildren";
 import { getSelectedElementsByGroup } from "./groups";
@@ -57,21 +61,34 @@ export const alignElements = (
         getFrameChildren(scene.getNonDeletedElementsMap(), frame.id),
       ) as NonDeletedExcalidrawElement[];
     const elementsToMove = [...group, ...frameChildren];
+    // arrows moving with a frame that are bound to what doesn't move are left
+    // out of the translation, and moved once the rest has, like when dragging
+    const frameArrowIds = getFrameArrowIdsToReattach(elementsToMove);
 
-    return elementsToMove.map((element) => {
-      // update element
-      const updatedEle = scene.mutateElement(element, {
-        x: element.x + translation.x,
-        y: element.y + translation.y,
+    const movedElements = elementsToMove
+      .filter((element) => !frameArrowIds.has(element.id))
+      .map((element) => {
+        // update element
+        const updatedEle = scene.mutateElement(element, {
+          x: element.x + translation.x,
+          y: element.y + translation.y,
+        });
+
+        // update bound elements
+        updateBoundElements(element, scene, {
+          simultaneouslyUpdated: elementsToMove,
+          renderEnvironment,
+        });
+        return updatedEle;
       });
 
-      // update bound elements
-      updateBoundElements(element, scene, {
-        simultaneouslyUpdated: elementsToMove,
-        renderEnvironment,
-      });
-      return updatedEle;
-    });
+    moveFrameArrows(frameArrowIds, translation, scene, { renderEnvironment });
+    const elementsMap = scene.getNonDeletedElementsMap();
+    const movedFrameArrows = elementsToMove
+      .filter((element) => frameArrowIds.has(element.id))
+      .map((element) => elementsMap.get(element.id) ?? element);
+
+    return [...movedElements, ...movedFrameArrows];
   });
 };
 
