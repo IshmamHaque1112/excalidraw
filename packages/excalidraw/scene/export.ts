@@ -184,6 +184,33 @@ const prepareElementsForRender = ({
   return nextElements;
 };
 
+/**
+ * where each exported element sits in the exported image, so the badge can
+ * find an empty corner. Frame names are drawn above the frame, so that strip
+ * counts too. The frame being exported is the image border, not an obstacle.
+ */
+const getAttributionObstacles = (
+  elements: readonly NonDeletedExcalidrawElement[],
+  minX: number,
+  minY: number,
+  exportPadding: number,
+  exportingFrame?: NonDeleted<ExcalidrawFrameLikeElement> | null,
+): Bounds[] =>
+  elements
+    .filter((element) => element.id !== exportingFrame?.id)
+    .map((element) => {
+      const [x1, y1, x2, y2] = getCommonBounds([element]);
+      const nameStrip = isFrameLikeElement(element)
+        ? FRAME_STYLE.nameFontSize * 1.5 + FRAME_STYLE.nameOffsetY
+        : 0;
+      return [
+        x1 - minX + exportPadding,
+        y1 - nameStrip - minY + exportPadding,
+        x2 - minX + exportPadding,
+        y2 - minY + exportPadding,
+      ] as const;
+    });
+
 /** the badge is drawn outside the scene, so its font is loaded separately */
 const loadExportAttributionFont = async () => {
   try {
@@ -261,6 +288,13 @@ export const exportToCanvas = async (
         width: contentWidth,
         height: contentHeight,
         exportPadding,
+        obstacles: getAttributionObstacles(
+          elementsForRender,
+          minX,
+          minY,
+          exportPadding,
+          exportingFrame,
+        ),
       })
     : null;
   const width = attribution?.width ?? contentWidth;
@@ -396,6 +430,13 @@ export const exportToSvg = async (
         width: contentWidth,
         height: contentHeight,
         exportPadding,
+        obstacles: getAttributionObstacles(
+          elementsForRender,
+          minX,
+          minY,
+          exportPadding,
+          exportingFrame,
+        ),
       })
     : null;
   const width = attribution?.width ?? contentWidth;

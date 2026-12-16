@@ -18,8 +18,10 @@ import {
 } from "../../i18n";
 import {
   EXPORT_ATTRIBUTION_TEXT,
+  EXPORT_WATERMARK_TEXT,
   getExportAttributionFontSize,
   getExportAttributionUrl,
+  layoutExportAttribution,
 } from "../../scene/exportAttribution";
 import { API } from "../helpers/api";
 
@@ -45,7 +47,9 @@ describe("export attribution badge", () => {
     expect(getDefaultAppState().exportWithAttribution).toBe(false);
   });
 
-  it("reads excalidraw.com", () => {
+  it("reads Generated in Excalidraw on exports", () => {
+    expect(EXPORT_WATERMARK_TEXT).toBe("Generated in Excalidraw");
+    // the always-visible badge in the app still shows the address
     expect(EXPORT_ATTRIBUTION_TEXT).toBe("excalidraw.com");
   });
 
@@ -83,7 +87,7 @@ describe("export attribution badge", () => {
       expect(badge!.getAttribute("href")).toContain("utm_medium=export");
       expect(badge!.getAttribute("target")).toBe("_blank");
       expect(badge!.getAttribute("rel")).toContain("noopener");
-      expect(getBadgeText(svg)!.textContent).toBe(EXPORT_ATTRIBUTION_TEXT);
+      expect(getBadgeText(svg)!.textContent).toBe(EXPORT_WATERMARK_TEXT);
       expect(badge!.querySelector("path")).not.toBeNull();
 
       // the export grows so the badge never covers the drawing
@@ -92,6 +96,85 @@ describe("export attribution badge", () => {
       expect(Number(getBadgeText(svg)!.getAttribute("y"))).toBeGreaterThan(
         drawingBottom,
       );
+    });
+
+    it("goes in an empty corner of the drawing, without growing the export", async () => {
+      // shapes top-left and bottom-right leave the other two corners empty
+      const elements = [
+        API.createElement({
+          type: "rectangle",
+          x: 0,
+          y: 0,
+          width: 100,
+          height: 100,
+        }),
+        API.createElement({
+          type: "rectangle",
+          x: 400,
+          y: 200,
+          width: 100,
+          height: 100,
+        }),
+      ];
+      const withoutBadge = await exportToSvg({ elements, files: null });
+      const svg = await exportToSvg({
+        elements,
+        files: null,
+        exportWithAttribution: true,
+      });
+
+      // same size: the badge is inside the drawing area, not in a strip
+      expect(svg.getAttribute("width")).toBe(
+        withoutBadge.getAttribute("width"),
+      );
+      expect(svg.getAttribute("height")).toBe(
+        withoutBadge.getAttribute("height"),
+      );
+      // bottom-right is taken, so it uses the bottom-left corner
+      // (the logo starts at the left padding, not on the right)
+      const logo = getBadge(svg)!.querySelector("path")!;
+      expect(logo.getAttribute("transform")).toMatch(/^translate\(10 /);
+      expect(Number(getBadgeText(svg)!.getAttribute("y"))).toBeGreaterThan(200);
+    });
+
+    it("never covers an element", () => {
+      // a shape in each corner: no corner is free, so it goes below
+      const layout = layoutExportAttribution({
+        width: 520,
+        height: 320,
+        exportPadding: 10,
+        obstacles: [
+          [10, 10, 110, 110],
+          [410, 10, 510, 110],
+          [10, 210, 110, 310],
+          [410, 210, 510, 310],
+        ],
+      });
+      expect(layout.placement).toBe("below");
+      expect(layout.y).toBeGreaterThan(310);
+
+      // an empty top-right corner is used before falling back
+      const withFreeCorner = layoutExportAttribution({
+        width: 520,
+        height: 320,
+        exportPadding: 10,
+        obstacles: [
+          [10, 10, 110, 110],
+          [10, 210, 110, 310],
+          [410, 210, 510, 310],
+        ],
+      });
+      expect(withFreeCorner.placement).toBe("top-right");
+      expect(withFreeCorner.height).toBe(320);
+      const badge = [
+        withFreeCorner.x,
+        withFreeCorner.y,
+        withFreeCorner.x + withFreeCorner.badgeWidth,
+        withFreeCorner.y + withFreeCorner.badgeHeight,
+      ];
+      // flush with the drawing's top-right edge
+      expect(badge[2]).toBe(510);
+      expect(badge[1]).toBe(10);
     });
 
     it("widens tiny exports so the badge fits", async () => {
@@ -186,9 +269,9 @@ describe("export attribution badge", () => {
       });
 
       expect(getFillTextCalls(withoutBadge)).not.toContain(
-        EXPORT_ATTRIBUTION_TEXT,
+        EXPORT_WATERMARK_TEXT,
       );
-      expect(getFillTextCalls(canvas)).toContain(EXPORT_ATTRIBUTION_TEXT);
+      expect(getFillTextCalls(canvas)).toContain(EXPORT_WATERMARK_TEXT);
       expect(canvas.height).toBeGreaterThan(withoutBadge.height);
     });
   });

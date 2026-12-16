@@ -10,15 +10,22 @@ import {
 
 import { getLineWidth, newTextElement } from "@excalidraw/element";
 
+import type { Bounds } from "@excalidraw/common";
 import type { FontString } from "@excalidraw/element/types";
 
 /**
- * "excalidraw.com" badge (logo + address) that can be added to image exports
- * (PNG, SVG, clipboard). It sits below the drawing, in the bottom-right
- * corner, and never covers any element. In SVG it is a real link.
+ * "Generated in Excalidraw" badge (logo + text) that can be added to image
+ * exports (PNG, SVG, clipboard). It goes in an empty corner of the drawing
+ * area, so cropping it out also trims the drawing, and never covers any
+ * element. When no corner is free it sits below the drawing instead. In SVG
+ * it is a real link.
  */
 
+/** address shown by the always-visible badge in the excalidraw.com app */
 export const EXPORT_ATTRIBUTION_TEXT = "excalidraw.com";
+
+/** text of the badge added to exported images */
+export const EXPORT_WATERMARK_TEXT = "Generated in Excalidraw";
 
 export type ExportAttributionFormat = "png" | "svg" | "clipboard";
 
@@ -42,7 +49,16 @@ const MAX_FONT_SIZE = 32;
  */
 const FONT_SIZE_TO_CONTENT_RATIO = 0.015;
 
+export type ExportAttributionPlacement =
+  | "bottom-right"
+  | "bottom-left"
+  | "top-right"
+  | "top-left"
+  | "below";
+
 export type ExportAttributionLayout = {
+  /** corner of the drawing the badge is in, or "below" the drawing */
+  placement: ExportAttributionPlacement;
   /** export width/height including the badge */
   width: number;
   height: number;
@@ -69,32 +85,49 @@ export const getExportAttributionFontSize = (
 /** text element used only to load and inline the badge font */
 export const getExportAttributionFontElement = (fontSize: number) =>
   newTextElement({
-    text: EXPORT_ATTRIBUTION_TEXT,
+    text: EXPORT_WATERMARK_TEXT,
     fontFamily: FONT_FAMILY_ID,
     fontSize,
     x: 0,
     y: 0,
   });
 
+const CORNERS: Exclude<ExportAttributionPlacement, "below">[] = [
+  "bottom-right",
+  "bottom-left",
+  "top-right",
+  "top-left",
+];
+
+const boundsOverlap = (a: Bounds, b: Bounds) =>
+  a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+
 /**
- * Takes the export size without the badge and returns the size with the
- * badge added below the content, plus where to draw the badge.
+ * Takes the export size without the badge and returns the export size with
+ * the badge, plus where to draw it. The badge goes in the first empty corner
+ * of the drawing area (bottom-right first); if every corner has something in
+ * it, the export grows and the badge sits below the drawing.
+ *
+ * `obstacles` are the bounds of the exported elements, in export coordinates
+ * (0,0 is the top-left of the exported image).
  */
 export const layoutExportAttribution = ({
   width,
   height,
   exportPadding,
+  obstacles = [],
 }: {
   width: number;
   height: number;
   exportPadding: number;
+  obstacles?: readonly Bounds[];
 }): ExportAttributionLayout => {
   const fontSize = getExportAttributionFontSize(
     width - exportPadding * 2,
     height - exportPadding * 2,
   );
   const font = getFontString({ fontFamily: FONT_FAMILY_ID, fontSize });
-  const textWidth = getLineWidth(EXPORT_ATTRIBUTION_TEXT, font);
+  const textWidth = getLineWidth(EXPORT_WATERMARK_TEXT, font);
   const logoSize = fontSize;
   const logoGap = Math.round(fontSize * 0.35);
 
@@ -104,11 +137,52 @@ export const layoutExportAttribution = ({
   const margin = Math.max(exportPadding, 8);
   const spacing = Math.round(fontSize * 0.35);
 
+  // inside the drawing area: flush with the drawing's edges, so a crop that
+  // removes the badge also cuts into the outermost shapes. Frame exports have
+  // no padding, so keep a small inset from the frame border.
+  const inset = exportPadding > 0 ? exportPadding : margin;
+  // empty space kept between the badge and any element
+  const clearance = Math.round(fontSize * 0.5);
+  const innerWidth = width - inset * 2;
+  const innerHeight = height - inset * 2;
+
+  if (badgeWidth <= innerWidth && badgeHeight <= innerHeight) {
+    for (const corner of CORNERS) {
+      const x = corner.endsWith("right") ? width - inset - badgeWidth : inset;
+      const y = corner.startsWith("bottom")
+        ? height - inset - badgeHeight
+        : inset;
+      const area: Bounds = [
+        x - clearance,
+        y - clearance,
+        x + badgeWidth + clearance,
+        y + badgeHeight + clearance,
+      ];
+      if (!obstacles.some((obstacle) => boundsOverlap(area, obstacle))) {
+        return {
+          placement: corner,
+          width,
+          height,
+          x,
+          y,
+          badgeWidth,
+          badgeHeight,
+          fontSize,
+          font,
+          logoSize,
+        };
+      }
+    }
+  }
+
+  // every corner is taken (or the drawing is smaller than the badge):
+  // grow the export and put the badge below the drawing
   const y = height - exportPadding + spacing;
   const nextWidth = Math.max(width, badgeWidth + margin * 2);
   const nextHeight = y + badgeHeight + margin;
 
   return {
+    placement: "below",
     width: nextWidth,
     height: nextHeight,
     x: nextWidth - margin - badgeWidth,
@@ -213,10 +287,10 @@ export const renderExportAttributionToCanvas = (
     context.lineJoin = "round";
     context.lineWidth = haloWidth;
     context.strokeStyle = colors.halo;
-    context.strokeText(EXPORT_ATTRIBUTION_TEXT, anchor.x, anchor.y);
+    context.strokeText(EXPORT_WATERMARK_TEXT, anchor.x, anchor.y);
   }
   context.fillStyle = colors.text;
-  context.fillText(EXPORT_ATTRIBUTION_TEXT, anchor.x, anchor.y);
+  context.fillText(EXPORT_WATERMARK_TEXT, anchor.x, anchor.y);
 
   context.restore();
 };
@@ -275,7 +349,7 @@ export const renderExportAttributionToSvg = (
     text.setAttribute("stroke-linejoin", "round");
     text.setAttribute("paint-order", "stroke");
   }
-  text.textContent = EXPORT_ATTRIBUTION_TEXT;
+  text.textContent = EXPORT_WATERMARK_TEXT;
   link.appendChild(text);
 
   svgRoot.appendChild(link);

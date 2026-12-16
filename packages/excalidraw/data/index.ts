@@ -31,7 +31,7 @@ import { t } from "../i18n";
 import { getSelectedElements, isSomeElementSelected } from "../scene";
 import { exportToCanvas, exportToSvg } from "../scene/export";
 import {
-  EXPORT_ATTRIBUTION_TEXT,
+  EXPORT_WATERMARK_TEXT,
   getExportAttributionUrl,
 } from "../scene/exportAttribution";
 
@@ -209,7 +209,7 @@ export const exportCanvas = async (
         appState.exportWithAttribution
           ? {
               href: getExportAttributionUrl("clipboard"),
-              alt: `Diagram made with ${EXPORT_ATTRIBUTION_TEXT}`,
+              alt: `Diagram ${EXPORT_WATERMARK_TEXT.toLowerCase()}`,
               canvas: tempCanvas,
               scale: appState.exportScale,
             }
