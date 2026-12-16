@@ -36,6 +36,12 @@ import {
   serializeSvg,
 } from "../scene/export";
 
+import {
+  EXPORT_ATTRIBUTION_LINK_TITLE,
+  EXPORT_WATERMARK_TEXT,
+  getExportAttributionUrl,
+} from "../scene/exportAttribution";
+
 import { canvasToBlob } from "./blob";
 import { fileSave } from "./filesystem";
 import { serializeAsJSON } from "./json";
@@ -132,6 +138,7 @@ export const exportCanvas = async (
     padding: exportPadding,
     exportingFrame,
     fontResolvers,
+    attribution: appState.exportWithAttribution,
   };
 
   if (type === "svg" || type === "clipboard-svg") {
@@ -211,7 +218,22 @@ export const exportCanvas = async (
   } else if (type === "clipboard") {
     try {
       const blob = canvasToBlob(tempCanvas);
-      await copyBlobToClipboardAsPng(blob);
+      await copyBlobToClipboardAsPng(
+        blob,
+        // with the badge on, also copy a linked version so rich-text apps
+        // paste an image that opens excalidraw.com
+        appState.exportWithAttribution
+          ? {
+              href: getExportAttributionUrl("clipboard"),
+              alt: `Diagram ${EXPORT_WATERMARK_TEXT.charAt(
+                0,
+              ).toLowerCase()}${EXPORT_WATERMARK_TEXT.slice(1)}`,
+              title: EXPORT_ATTRIBUTION_LINK_TITLE,
+              canvas: tempCanvas,
+              scale: appState.exportScale,
+            }
+          : undefined,
+      );
     } catch (error: any) {
       console.warn(error);
       if (error.name === "CANVAS_POSSIBLY_TOO_BIG") {

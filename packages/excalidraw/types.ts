@@ -390,6 +390,8 @@ export interface AppState extends ElementsState {
 
   exportBackground: boolean;
   exportEmbedScene: boolean;
+  /** adds the "Generated in Excalidraw" badge to image exports */
+  exportWithAttribution: boolean;
   exportWithDarkMode: boolean;
   exportScale: number;
   currentItemStickynoteStrokeColor: string;
