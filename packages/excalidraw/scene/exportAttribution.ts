@@ -30,7 +30,7 @@ export const EXPORT_WATERMARK_TEXT = "Generated in Excalidraw";
 /** tooltip shown when hovering the badge link (SVG and pasted images) */
 export const EXPORT_ATTRIBUTION_LINK_TITLE = "Open in Excalidraw";
 
-export type ExportAttributionFormat = "png" | "svg" | "clipboard";
+export type ExportAttributionFormat = "png" | "svg" | "clipboard" | "share";
 
 export const getExportAttributionUrl = (format: ExportAttributionFormat) =>
   `https://excalidraw.com/?utm_source=excalidraw&utm_medium=export&utm_content=${format}`;

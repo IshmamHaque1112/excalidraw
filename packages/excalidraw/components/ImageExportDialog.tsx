@@ -24,12 +24,13 @@ import { probablySupportsClipboardBlob } from "../clipboard";
 import { prepareElementsForExport } from "../data";
 import { canvasToBlob } from "../data/blob";
 import { nativeFileSystemSupported } from "../data/filesystem";
+import { canShareImageFiles } from "../data/shareImage";
 import { useCopyStatus } from "../hooks/useCopiedIndicator";
 
 import { t } from "../i18n";
 import { isSomeElementSelected } from "../scene";
 
-import { copyIcon, downloadIcon, helpIcon } from "./icons";
+import { copyIcon, downloadIcon, helpIcon, share } from "./icons";
 import { Dialog } from "./Dialog";
 import { RadioGroup } from "./RadioGroup";
 import { Switch } from "./Switch";
@@ -91,6 +92,7 @@ const ImageExportModal = ({
   );
   const attributionLabel = getExportAttributionLabel();
   const [exportScale, setExportScale] = useState(appStateSnapshot.exportScale);
+  const [canShareImage] = useState(canShareImageFiles);
 
   const previewRef = useRef<HTMLDivElement>(null);
   const previewRenderRequestIdRef = useRef(0);
@@ -371,6 +373,20 @@ const ImageExportModal = ({
               icon={copyIcon}
             >
               {t("imageExportDialog.button.copyPngToClipboard")}
+            </FilledButton>
+          )}
+          {canShareImage && (
+            <FilledButton
+              className="ImageExportModal__settings__buttons__button"
+              label={t("imageExportDialog.title.shareImage")}
+              onClick={() =>
+                onExportImage(EXPORT_IMAGE_TYPES.share, exportedElements, {
+                  exportingFrame,
+                })
+              }
+              icon={share}
+            >
+              {t("imageExportDialog.button.shareImage")}
             </FilledButton>
           )}
         </div>

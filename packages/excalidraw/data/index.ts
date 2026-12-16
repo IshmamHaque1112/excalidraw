@@ -37,6 +37,7 @@ import {
 } from "../scene/exportAttribution";
 
 import { canvasToBlob } from "./blob";
+import { shareImageFile } from "./shareImage";
 import { fileSave } from "./filesystem";
 import { serializeAsJSON } from "./json";
 
@@ -235,6 +236,20 @@ export const exportCanvas = async (
       } else {
         throw new Error(t("alerts.couldNotCopyToClipboard"));
       }
+    }
+  } else if (type === "share") {
+    try {
+      const blob = await canvasToBlob(tempCanvas);
+      await shareImageFile(blob, {
+        name,
+        withAttribution: appState.exportWithAttribution,
+      });
+    } catch (error: any) {
+      console.warn(error);
+      if (error.name === "CANVAS_POSSIBLY_TOO_BIG") {
+        throw new Error(t("canvasError.canvasTooBig"));
+      }
+      throw new Error(t("alerts.couldNotShareImage"));
     }
   } else {
     // shouldn't happen

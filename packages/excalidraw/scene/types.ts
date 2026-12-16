@@ -134,6 +134,7 @@ export type ExportType =
   | "clipboard"
   | "clipboard-svg"
   | "backend"
+  | "share"
   | "svg";
 
 export type ScrollBars = {
