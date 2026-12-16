@@ -26,3 +26,9 @@ Welcome! This is your group's repo for the Excalidraw mock client project.
 - If you run into a merge conflict, sort it out together before pushing.
 
 Have fun building!
+
+## Team members' work
+
+Each of us keeps a personal page with our ideas, fixes and test results:
+
+- **Abheeshu:** [abheeshu/README.md](abheeshu/README.md): Avni's mission, the watermark work, test results and the Trello board.
