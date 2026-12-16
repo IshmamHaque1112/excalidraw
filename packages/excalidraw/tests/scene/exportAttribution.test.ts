@@ -135,6 +135,13 @@ describe("export attribution badge", () => {
       const logo = getBadge(svg)!.querySelector("path")!;
       expect(logo.getAttribute("transform")).toMatch(/^translate\(10 /);
       expect(Number(getBadgeText(svg)!.getAttribute("y"))).toBeGreaterThan(200);
+
+      // still a working link to excalidraw.com, wrapping the logo and text
+      const badge = getBadge(svg)!;
+      expect(badge.getAttribute("href")).toBe(getExportAttributionUrl("svg"));
+      expect(badge.getAttribute("target")).toBe("_blank");
+      expect(badge.contains(logo)).toBe(true);
+      expect(badge.contains(getBadgeText(svg))).toBe(true);
     });
 
     it("never covers an element", () => {
@@ -389,7 +396,7 @@ describe("export attribution badge", () => {
       canvas.height = 274;
       return {
         href: getExportAttributionUrl("clipboard"),
-        alt: "Diagram made with excalidraw.com",
+        alt: "Diagram generated in Excalidraw",
         canvas,
         scale: 2,
       };
@@ -405,6 +412,7 @@ describe("export attribution badge", () => {
         'href="https://excalidraw.com/?utm_source=excalidraw&amp;utm_medium=export&amp;utm_content=clipboard"',
       );
       expect(html).toContain('src="data:image/png;base64,');
+      expect(html).toContain('alt="Diagram generated in Excalidraw"');
       // sized at 1x even when exported at 2x
       expect(html).toContain('width="820" height="137"');
     });

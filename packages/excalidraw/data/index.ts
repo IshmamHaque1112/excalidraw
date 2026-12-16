@@ -209,7 +209,9 @@ export const exportCanvas = async (
         appState.exportWithAttribution
           ? {
               href: getExportAttributionUrl("clipboard"),
-              alt: `Diagram ${EXPORT_WATERMARK_TEXT.toLowerCase()}`,
+              alt: `Diagram ${EXPORT_WATERMARK_TEXT.charAt(
+                0,
+              ).toLowerCase()}${EXPORT_WATERMARK_TEXT.slice(1)}`,
               canvas: tempCanvas,
               scale: appState.exportScale,
             }
