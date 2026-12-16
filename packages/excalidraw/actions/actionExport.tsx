@@ -183,6 +183,24 @@ export const actionChangeExportWatermarkIntensity = register<
   },
 });
 
+export const actionChangeExportWatermarkStyle = register<
+  AppState["exportWatermarkStyle"]
+>({
+  name: "changeExportWatermarkStyle",
+  label: "imageExportDialog.label.watermarkStyle",
+  trackEvent: {
+    category: "export",
+    action: "watermarkStyle",
+    getLabelSuffix: (_appState, value) => `style:${value}`,
+  },
+  perform: (_elements, appState, value) => {
+    return {
+      appState: { ...appState, exportWatermarkStyle: value },
+      captureUpdate: CaptureUpdateAction.EVENTUALLY,
+    };
+  },
+});
+
 // ---------------------------------------------------------------------------
 // onExport interception helpers
 // ---------------------------------------------------------------------------

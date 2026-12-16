@@ -59,8 +59,12 @@ import { renderStaticScene } from "../renderer/staticScene";
 import { renderSceneToSvg } from "../renderer/staticSvgScene";
 
 import {
+  getCenterWatermarkFontElement,
   getExportAttributionFontElement,
+  layoutCenterWatermark,
   layoutExportAttribution,
+  renderCenterWatermarkToCanvas,
+  renderCenterWatermarkToSvg,
   renderExportAttributionToCanvas,
   renderExportAttributionToSvg,
 } from "./exportAttribution";
@@ -283,20 +287,30 @@ export const exportToCanvas = async (
     exportPadding,
   );
 
-  const attribution = exportWithAttribution
-    ? layoutExportAttribution({
-        width: contentWidth,
-        height: contentHeight,
-        exportPadding,
-        obstacles: getAttributionObstacles(
-          elementsForRender,
-          minX,
-          minY,
+  const watermarkStyle = appState.exportWatermarkStyle ?? "corner";
+  const centerWatermark =
+    exportWithAttribution && watermarkStyle === "center"
+      ? layoutCenterWatermark({
+          width: contentWidth,
+          height: contentHeight,
           exportPadding,
-          exportingFrame,
-        ),
-      })
-    : null;
+        })
+      : null;
+  const attribution =
+    exportWithAttribution && watermarkStyle !== "center"
+      ? layoutExportAttribution({
+          width: contentWidth,
+          height: contentHeight,
+          exportPadding,
+          obstacles: getAttributionObstacles(
+            elementsForRender,
+            minX,
+            minY,
+            exportPadding,
+            exportingFrame,
+          ),
+        })
+      : null;
   const width = attribution?.width ?? contentWidth;
   const height = attribution?.height ?? contentHeight;
 
@@ -326,7 +340,10 @@ export const exportToCanvas = async (
     appState: {
       ...appState,
       frameRendering,
-      viewBackgroundColor: exportBackground ? viewBackgroundColor : null,
+      // with the center watermark, the drawing is rendered on a transparent
+      // canvas first, so the watermark and background can go behind it
+      viewBackgroundColor:
+        exportBackground && !centerWatermark ? viewBackgroundColor : null,
       scrollX: -minX + exportPadding,
       scrollY: -minY + exportPadding,
       zoom: defaultAppState.zoom,
@@ -345,6 +362,31 @@ export const exportToCanvas = async (
       theme: appState.exportWithDarkMode ? THEME.DARK : THEME.LIGHT,
     },
   });
+
+  if (centerWatermark) {
+    renderCenterWatermarkToCanvas(canvas, centerWatermark, {
+      scale,
+      intensity: appState.exportWatermarkIntensity,
+      exportWithDarkMode: appState.exportWithDarkMode,
+      exportBackground,
+      viewBackgroundColor,
+    });
+    if (exportBackground && viewBackgroundColor !== "transparent") {
+      // background goes behind both the drawing and the watermark
+      const context = canvas.getContext("2d");
+      if (context) {
+        context.save();
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        context.globalCompositeOperation = "destination-over";
+        context.fillStyle = applyDarkModeFilter(
+          viewBackgroundColor,
+          appState.exportWithDarkMode,
+        );
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.restore();
+      }
+    }
+  }
 
   if (attribution) {
     renderExportAttributionToCanvas(canvas, attribution, {
@@ -378,6 +420,8 @@ export const exportToSvg = async (
     frameRendering?: AppState["frameRendering"];
     /** watermark strength, when the badge is added (faint by default) */
     exportWatermarkIntensity?: AppState["exportWatermarkIntensity"];
+    /** corner badge (default) or a large faint watermark behind the drawing */
+    exportWatermarkStyle?: AppState["exportWatermarkStyle"];
   },
   files: BinaryFiles | null,
   opts?: {
@@ -428,20 +472,30 @@ export const exportToSvg = async (
     // loaded so the badge text is measured with the right font
     await loadExportAttributionFont();
   }
-  const attribution = exportWithAttribution
-    ? layoutExportAttribution({
-        width: contentWidth,
-        height: contentHeight,
-        exportPadding,
-        obstacles: getAttributionObstacles(
-          elementsForRender,
-          minX,
-          minY,
+  const watermarkStyle = appState.exportWatermarkStyle ?? "corner";
+  const centerWatermark =
+    exportWithAttribution && watermarkStyle === "center"
+      ? layoutCenterWatermark({
+          width: contentWidth,
+          height: contentHeight,
           exportPadding,
-          exportingFrame,
-        ),
-      })
-    : null;
+        })
+      : null;
+  const attribution =
+    exportWithAttribution && watermarkStyle !== "center"
+      ? layoutExportAttribution({
+          width: contentWidth,
+          height: contentHeight,
+          exportPadding,
+          obstacles: getAttributionObstacles(
+            elementsForRender,
+            minX,
+            minY,
+            exportPadding,
+            exportingFrame,
+          ),
+        })
+      : null;
   const width = attribution?.width ?? contentWidth;
   const height = attribution?.height ?? contentHeight;
 
@@ -539,11 +593,15 @@ export const exportToSvg = async (
   // ---------------------------------------------------------------------------
 
   const fontFaces = !opts?.skipInliningFonts
-    ? await Fonts.generateFontFaceDeclarations(
-        attribution
-          ? [...elements, getExportAttributionFontElement(attribution.fontSize)]
-          : elements,
-      )
+    ? await Fonts.generateFontFaceDeclarations([
+        ...elements,
+        ...(attribution
+          ? [getExportAttributionFontElement(attribution.fontSize)]
+          : []),
+        ...(centerWatermark
+          ? [getCenterWatermarkFontElement(centerWatermark.fontSize)]
+          : []),
+      ])
     : [];
 
   const delimiter = "\n      "; // 6 spaces
@@ -572,6 +630,18 @@ export const exportToSvg = async (
       applyDarkModeFilter(viewBackgroundColor, exportWithDarkMode),
     );
     svgRoot.appendChild(rect);
+  }
+
+  // center watermark: after the background, before the elements, so it sits
+  // behind the drawing
+  if (centerWatermark) {
+    renderCenterWatermarkToSvg(svgRoot, centerWatermark, {
+      exportWithDarkMode,
+      intensity: appState.exportWatermarkIntensity,
+      exportBackground: appState.exportBackground,
+      viewBackgroundColor,
+      format: "svg",
+    });
   }
 
   // ---------------------------------------------------------------------------

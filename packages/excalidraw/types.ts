@@ -446,6 +446,8 @@ export interface AppState {
   exportWithAttribution: boolean;
   /** how strongly the export badge is drawn: faint, medium or strong */
   exportWatermarkIntensity: "faint" | "medium" | "strong";
+  /** corner badge, or a large faint watermark behind the drawing */
+  exportWatermarkStyle: "corner" | "center";
   exportWithDarkMode: boolean;
   exportScale: number;
   currentItemStrokeColor: string;

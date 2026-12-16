@@ -54,6 +54,7 @@ exports[`exportToSvg > with default arguments 1`] = `
   "exportPadding": undefined,
   "exportScale": 1,
   "exportWatermarkIntensity": "faint",
+  "exportWatermarkStyle": "corner",
   "exportWithAttribution": false,
   "exportWithDarkMode": false,
   "fileHandle": null,

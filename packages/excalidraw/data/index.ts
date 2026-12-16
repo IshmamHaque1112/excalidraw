@@ -137,6 +137,7 @@ export const exportCanvas = async (
         exportScale: appState.exportScale,
         exportEmbedScene: appState.exportEmbedScene && type === "svg",
         exportWatermarkIntensity: appState.exportWatermarkIntensity,
+        exportWatermarkStyle: appState.exportWatermarkStyle,
       },
       files,
       {

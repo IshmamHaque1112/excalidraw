@@ -72,6 +72,7 @@ export const getDefaultAppState = (): Omit<
     // off for the npm package; excalidraw.com turns it on by default
     exportWithAttribution: false,
     exportWatermarkIntensity: "faint",
+    exportWatermarkStyle: "corner",
     exportWithDarkMode: false,
     fileHandle: null,
     gridSize: DEFAULT_GRID_SIZE,
@@ -220,6 +221,7 @@ const APP_STATE_STORAGE_CONF = (<
   exportEmbedScene: { browser: true, export: false, server: false },
   exportWithAttribution: { browser: true, export: false, server: false },
   exportWatermarkIntensity: { browser: true, export: false, server: false },
+  exportWatermarkStyle: { browser: true, export: false, server: false },
   exportScale: { browser: true, export: false, server: false },
   exportWithDarkMode: { browser: true, export: false, server: false },
   fileHandle: { browser: false, export: false, server: false },

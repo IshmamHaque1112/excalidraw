@@ -18,6 +18,7 @@ import {
   actionChangeExportScale,
   actionChangeExportWithAttribution,
   actionChangeExportWatermarkIntensity,
+  actionChangeExportWatermarkStyle,
   actionChangeProjectName,
   getExportAttributionLabel,
 } from "../actions/actionExport";
@@ -26,7 +27,10 @@ import { prepareElementsForExport } from "../data";
 import { canvasToBlob } from "../data/blob";
 import { nativeFileSystemSupported } from "../data/filesystem";
 import { canShareImageFiles } from "../data/shareImage";
-import { EXPORT_WATERMARK_INTENSITIES } from "../scene/exportAttribution";
+import {
+  EXPORT_WATERMARK_INTENSITIES,
+  EXPORT_WATERMARK_STYLES,
+} from "../scene/exportAttribution";
 import { useCopyStatus } from "../hooks/useCopiedIndicator";
 
 import { t } from "../i18n";
@@ -95,6 +99,9 @@ const ImageExportModal = ({
   const [watermarkIntensity, setWatermarkIntensity] = useState(
     appStateSnapshot.exportWatermarkIntensity,
   );
+  const [watermarkStyle, setWatermarkStyle] = useState(
+    appStateSnapshot.exportWatermarkStyle,
+  );
   const attributionLabel = getExportAttributionLabel();
   const [exportScale, setExportScale] = useState(appStateSnapshot.exportScale);
   const [canShareImage] = useState(canShareImageFiles);
@@ -152,6 +159,7 @@ const ImageExportModal = ({
         exportEmbedScene: embedScene,
         exportWithAttribution,
         exportWatermarkIntensity: watermarkIntensity,
+        exportWatermarkStyle: watermarkStyle,
       },
       files,
       exportPadding: DEFAULT_EXPORT_PADDING,
@@ -206,6 +214,7 @@ const ImageExportModal = ({
     embedScene,
     exportWithAttribution,
     watermarkIntensity,
+    watermarkStyle,
   ]);
 
   return (
@@ -301,6 +310,29 @@ const ImageExportModal = ({
             }}
           />
         </ExportSetting>
+        {exportWithAttribution && (
+          <ExportSetting
+            label={t("imageExportDialog.label.watermarkStyle")}
+            name="exportWatermarkStyle"
+          >
+            <RadioGroup
+              name="exportWatermarkStyle"
+              value={watermarkStyle}
+              onChange={(style) => {
+                setWatermarkStyle(style);
+                actionManager.executeAction(
+                  actionChangeExportWatermarkStyle,
+                  "ui",
+                  style,
+                );
+              }}
+              choices={EXPORT_WATERMARK_STYLES.map((style) => ({
+                value: style,
+                label: t(`imageExportDialog.watermarkStyle.${style}`),
+              }))}
+            />
+          </ExportSetting>
+        )}
         {exportWithAttribution && (
           <ExportSetting
             label={t("imageExportDialog.label.watermarkIntensity")}
