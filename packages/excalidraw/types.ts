@@ -444,6 +444,8 @@ export interface AppState {
   exportEmbedScene: boolean;
   /** adds the "excalidraw.com" badge to image exports */
   exportWithAttribution: boolean;
+  /** how strongly the export badge is drawn: faint, medium or strong */
+  exportWatermarkIntensity: "faint" | "medium" | "strong";
   exportWithDarkMode: boolean;
   exportScale: number;
   currentItemStrokeColor: string;

@@ -349,6 +349,7 @@ export const exportToCanvas = async (
   if (attribution) {
     renderExportAttributionToCanvas(canvas, attribution, {
       scale,
+      intensity: appState.exportWatermarkIntensity,
       exportWithDarkMode: appState.exportWithDarkMode,
       exportBackground,
       viewBackgroundColor,
@@ -375,6 +376,8 @@ export const exportToSvg = async (
     exportWithDarkMode?: boolean;
     exportEmbedScene?: boolean;
     frameRendering?: AppState["frameRendering"];
+    /** watermark strength, when the badge is added (faint by default) */
+    exportWatermarkIntensity?: AppState["exportWatermarkIntensity"];
   },
   files: BinaryFiles | null,
   opts?: {
@@ -612,6 +615,7 @@ export const exportToSvg = async (
   if (attribution) {
     renderExportAttributionToSvg(svgRoot, attribution, {
       exportWithDarkMode,
+      intensity: appState.exportWatermarkIntensity,
       exportBackground: appState.exportBackground,
       viewBackgroundColor,
       format: "svg",

@@ -190,6 +190,31 @@ describe("export attribution badge", () => {
       expect(badge[1]).toBe(10);
     });
 
+    it("is faint by default, with medium and strong levels", async () => {
+      expect(getDefaultAppState().exportWatermarkIntensity).toBe("faint");
+
+      const elements = [createRectangle()];
+      const opacityFor = async (
+        exportWatermarkIntensity?: "faint" | "medium" | "strong",
+      ) => {
+        const svg = await exportToSvg({
+          elements,
+          files: null,
+          appState: exportWatermarkIntensity
+            ? { exportWatermarkIntensity }
+            : {},
+          exportWithAttribution: true,
+        });
+        return getBadge(svg)!.getAttribute("opacity");
+      };
+
+      expect(await opacityFor()).toBe("0.35");
+      expect(await opacityFor("faint")).toBe("0.35");
+      expect(await opacityFor("medium")).toBe("0.6");
+      // strong is drawn at full strength, so no opacity is set
+      expect(await opacityFor("strong")).toBeNull();
+    });
+
     it("widens tiny exports so the badge fits", async () => {
       const svg = await exportToSvg({
         elements: [createRectangle(10, 10)],

@@ -30,6 +30,22 @@ export const EXPORT_WATERMARK_TEXT = "Generated in Excalidraw";
 /** tooltip shown when hovering the badge link (SVG and pasted images) */
 export const EXPORT_ATTRIBUTION_LINK_TITLE = "Open in Excalidraw";
 
+/** how strongly the watermark is drawn; classic watermarks are faint */
+export type ExportWatermarkIntensity = "faint" | "medium" | "strong";
+
+export const EXPORT_WATERMARK_INTENSITIES: readonly ExportWatermarkIntensity[] =
+  ["faint", "medium", "strong"];
+
+const WATERMARK_OPACITY: Record<ExportWatermarkIntensity, number> = {
+  faint: 0.35,
+  medium: 0.6,
+  strong: 1,
+};
+
+export const getWatermarkOpacity = (
+  intensity: ExportWatermarkIntensity | undefined,
+) => WATERMARK_OPACITY[intensity ?? "faint"] ?? WATERMARK_OPACITY.faint;
+
 export type ExportAttributionFormat = "png" | "svg" | "clipboard" | "share";
 
 export const getExportAttributionUrl = (format: ExportAttributionFormat) =>
@@ -200,6 +216,8 @@ export const layoutExportAttribution = ({
 
 type AttributionColorOptions = {
   exportWithDarkMode: boolean;
+  /** faint (default), medium or strong */
+  intensity?: ExportWatermarkIntensity;
   exportBackground: boolean;
   /** canvas background; the badge contrasts with it when it is exported */
   viewBackgroundColor: string | null;
@@ -260,6 +278,7 @@ export const renderExportAttributionToCanvas = (
 
   context.save();
   context.setTransform(opts.scale, 0, 0, opts.scale, 0, 0);
+  context.globalAlpha = getWatermarkOpacity(opts.intensity);
 
   const ownerWindow = canvas.ownerDocument.defaultView as
     | (Window & typeof globalThis)
@@ -314,6 +333,10 @@ export const renderExportAttributionToSvg = (
   link.setAttribute("href", getExportAttributionUrl(opts.format));
   link.setAttribute("target", "_blank");
   link.setAttribute("rel", "noopener noreferrer");
+  const opacity = getWatermarkOpacity(opts.intensity);
+  if (opacity < 1) {
+    link.setAttribute("opacity", `${opacity}`);
+  }
 
   const title = doc.createElementNS(SVG_NS, "title");
   title.textContent = EXPORT_ATTRIBUTION_LINK_TITLE;

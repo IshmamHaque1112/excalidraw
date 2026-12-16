@@ -82,6 +82,7 @@ export type ActionName =
   | "changeExportBackground"
   | "changeExportEmbedScene"
   | "changeExportWithAttribution"
+  | "changeExportWatermarkIntensity"
   | "changeExportScale"
   | "saveToActiveFile"
   | "saveFileToDisk"

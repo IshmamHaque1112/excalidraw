@@ -533,6 +533,7 @@
       "darkMode": "Dark mode",
       "embedScene": "Embed scene",
       "attribution": "Give Excalidraw a nod",
+      "watermarkIntensity": "Watermark",
       "scale": "Scale",
       "padding": "Padding"
     },
@@ -545,6 +546,11 @@
       "exportToSvg": "Export to SVG",
       "copyPngToClipboard": "Copy PNG to clipboard",
       "shareImage": "Share image to an app"
+    },
+    "watermarkIntensity": {
+      "faint": "Faint",
+      "medium": "Medium",
+      "strong": "Strong"
     },
     "button": {
       "exportToPng": "PNG",
