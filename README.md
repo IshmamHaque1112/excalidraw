@@ -1,2 +1,28 @@
 # team2-excalidraw-l3-nov-26
 Excalidraw Mock Client Project
+
+Welcome! This is your group's repo for the Excalidraw mock client project.
+
+## What to do
+
+1. **Clone this repo** to your computer:
+   ```bash
+   git clone <this-repo-url>
+   cd <repo-name>
+   ```
+2. **Work with your partners** to build the mock client project. Everyone in your group should be working in this repo.
+3. **Push your work often** so your partners always have the latest version:
+   ```bash
+   git pull
+   git add .
+   git commit -m "Describe what you changed"
+   git push
+   ```
+
+## Working together
+
+- Pull before you start working so you have your partners' latest changes.
+- Talk with your group about who is working on what, so you don't overwrite each other's work.
+- If you run into a merge conflict, sort it out together before pushing.
+
+Have fun building!
