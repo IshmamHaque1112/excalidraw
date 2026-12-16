@@ -3,7 +3,9 @@
 This page is my running log for the Excalidraw client project: my ideas, the fixes I build, how I test them, and what I want to do next. I keep my Excalidraw notes here, and this is my testing record for every build I make: each build gets its test results and screenshots on this page, newest first.
 
 - **Trello board:** [AGD Cycle 2](https://trello.com/b/mfovS043/agd-cycle-2). My watermark card is [in the In review list](https://trello.com/c/1bLAzG6K).
-- **My code:** branch [`attribution-corner`](https://github.com/abheeshudhungana-source/excalidraw/tree/attribution-corner) on my fork of Excalidraw.
+- **My GitHub:** [@abheeshudhungana-source](https://github.com/abheeshudhungana-source)
+- **My fork of Excalidraw:** [abheeshudhungana-source/excalidraw](https://github.com/abheeshudhungana-source/excalidraw). The watermark work is on the [`attribution-corner`](https://github.com/abheeshudhungana-source/excalidraw/tree/attribution-corner) branch ([all commits](https://github.com/abheeshudhungana-source/excalidraw/commits/attribution-corner)).
+- **My pull requests to Excalidraw:** [open and past PRs](https://github.com/excalidraw/excalidraw/pulls?q=is%3Apr+author%3Aabheeshudhungana-source)
 
 ---
 
