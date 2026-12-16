@@ -17,6 +17,7 @@ import {
   setLanguage,
 } from "../../i18n";
 import {
+  EXPORT_ATTRIBUTION_LINK_TITLE,
   EXPORT_ATTRIBUTION_TEXT,
   EXPORT_WATERMARK_TEXT,
   getExportAttributionFontSize,
@@ -142,6 +143,11 @@ describe("export attribution badge", () => {
       expect(badge.getAttribute("target")).toBe("_blank");
       expect(badge.contains(logo)).toBe(true);
       expect(badge.contains(getBadgeText(svg))).toBe(true);
+      // hovering it shows a tooltip
+      expect(badge.querySelector("title")!.textContent).toBe(
+        EXPORT_ATTRIBUTION_LINK_TITLE,
+      );
+      expect(EXPORT_ATTRIBUTION_LINK_TITLE).toBe("Open in Excalidraw");
     });
 
     it("never covers an element", () => {
@@ -397,6 +403,7 @@ describe("export attribution badge", () => {
       return {
         href: getExportAttributionUrl("clipboard"),
         alt: "Diagram generated in Excalidraw",
+        title: "Open in Excalidraw",
         canvas,
         scale: 2,
       };
@@ -413,6 +420,7 @@ describe("export attribution badge", () => {
       );
       expect(html).toContain('src="data:image/png;base64,');
       expect(html).toContain('alt="Diagram generated in Excalidraw"');
+      expect(html).toContain('title="Open in Excalidraw"');
       // sized at 1x even when exported at 2x
       expect(html).toContain('width="820" height="137"');
     });

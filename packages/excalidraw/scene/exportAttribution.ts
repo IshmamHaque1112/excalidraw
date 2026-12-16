@@ -27,6 +27,9 @@ export const EXPORT_ATTRIBUTION_TEXT = "excalidraw.com";
 /** text of the badge added to exported images */
 export const EXPORT_WATERMARK_TEXT = "Generated in Excalidraw";
 
+/** tooltip shown when hovering the badge link (SVG and pasted images) */
+export const EXPORT_ATTRIBUTION_LINK_TITLE = "Open in Excalidraw";
+
 export type ExportAttributionFormat = "png" | "svg" | "clipboard";
 
 export const getExportAttributionUrl = (format: ExportAttributionFormat) =>
@@ -313,7 +316,7 @@ export const renderExportAttributionToSvg = (
   link.setAttribute("rel", "noopener noreferrer");
 
   const title = doc.createElementNS(SVG_NS, "title");
-  title.textContent = "Open excalidraw.com";
+  title.textContent = EXPORT_ATTRIBUTION_LINK_TITLE;
   link.appendChild(title);
 
   const logoScale = layout.logoSize / EXCALIDRAW_LOGO_ICON_VIEWBOX;

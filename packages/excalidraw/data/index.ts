@@ -31,6 +31,7 @@ import { t } from "../i18n";
 import { getSelectedElements, isSomeElementSelected } from "../scene";
 import { exportToCanvas, exportToSvg } from "../scene/export";
 import {
+  EXPORT_ATTRIBUTION_LINK_TITLE,
   EXPORT_WATERMARK_TEXT,
   getExportAttributionUrl,
 } from "../scene/exportAttribution";
@@ -212,6 +213,7 @@ export const exportCanvas = async (
               alt: `Diagram ${EXPORT_WATERMARK_TEXT.charAt(
                 0,
               ).toLowerCase()}${EXPORT_WATERMARK_TEXT.slice(1)}`,
+              title: EXPORT_ATTRIBUTION_LINK_TITLE,
               canvas: tempCanvas,
               scale: appState.exportScale,
             }

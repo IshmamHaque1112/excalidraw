@@ -561,6 +561,8 @@ export const parseClipboard = async (
 export type ClipboardImageLink = {
   href: string;
   alt: string;
+  /** tooltip shown when hovering the pasted image, where the app supports it */
+  title?: string;
   /** exported canvas, used to size the pasted image */
   canvas: HTMLCanvasElement | Promise<HTMLCanvasElement>;
   /** export scale the canvas was rendered at */
@@ -603,9 +605,10 @@ export const createLinkedImageHTML = async (
   // no underline/border, so docs apps don't draw a link line under the image
   // (Chrome strips inline styles when writing the clipboard, so Word still
   // shows a thin link line there; other browsers may keep them)
+  const title = link.title ? ` title="${escapeHtmlAttribute(link.title)}"` : "";
   const html = `<a href="${escapeHtmlAttribute(
     link.href,
-  )}" style="text-decoration:none"><img src="${src}" alt="${escapeHtmlAttribute(
+  )}"${title} style="text-decoration:none"><img src="${src}" alt="${escapeHtmlAttribute(
     link.alt,
   )}" width="${width}" height="${height}" style="border:0"></a>`;
   return new ownerWindow.Blob([html], { type: MIME_TYPES.html });
