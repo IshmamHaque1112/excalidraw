@@ -2,9 +2,13 @@
 
 This page is my running log for the Excalidraw client project: my ideas, the fixes I build, how I test them, and what I want to do next. I keep my Excalidraw notes here, and this is my testing record for every build I make: each build gets its test results and screenshots on this page, newest first.
 
-- **Trello board:** [AGD Cycle 2](https://trello.com/b/mfovS043/agd-cycle-2). My watermark card is [in the In review list](https://trello.com/c/1bLAzG6K).
+- **Trello board:** [AGD Cycle 2](https://trello.com/b/mfovS043/agd-cycle-2). In the In review list: my first [watermark test card](https://trello.com/c/1bLAzG6K) and the [watermark options for Avni to choose from](https://trello.com/c/52jlV9gS), with all the demos.
+- **Team PRD:** [PRD Excalidraw Attribution (Watermark and Export Badge) v2](https://docs.google.com/document/d/1V-FdqW87UpWfIcqJST3hIxxUNGbGPPb1TJouZxTZeeo/edit), owned by Lady D. It's the team's one PRD; I updated it on Dec 17.
 - **My GitHub:** [@abheeshudhungana-source](https://github.com/abheeshudhungana-source)
-- **My fork of Excalidraw:** [abheeshudhungana-source/excalidraw](https://github.com/abheeshudhungana-source/excalidraw). The watermark work is on the [`attribution-corner`](https://github.com/abheeshudhungana-source/excalidraw/tree/attribution-corner) branch ([all commits](https://github.com/abheeshudhungana-source/excalidraw/commits/attribution-corner)).
+- **My fork of Excalidraw:** [abheeshudhungana-source/excalidraw](https://github.com/abheeshudhungana-source/excalidraw). The watermark work is on three branches:
+  - [`canvas-watermark-toggle`](https://github.com/abheeshudhungana-source/excalidraw/tree/canvas-watermark-toggle): the latest. A "Watermark" switch on the board, on the newest Excalidraw code.
+  - [`center-led-toggle`](https://github.com/abheeshudhungana-source/excalidraw/tree/center-led-toggle): Ishmam's Center watermark with my retro LED switch.
+  - [`attribution-corner`](https://github.com/abheeshudhungana-source/excalidraw/tree/attribution-corner): my first version, the corner badge on exports ([all commits](https://github.com/abheeshudhungana-source/excalidraw/commits/attribution-corner)).
 - **My pull requests to Excalidraw:** [open and past PRs](https://github.com/excalidraw/excalidraw/pulls?q=is%3Apr+author%3Aabheeshudhungana-source)
 
 ---
@@ -17,13 +21,13 @@ This page is my running log for the Excalidraw client project: my ideas, the fix
 
 **Her KPI:** the **brand visibility rate**, the share of exported or shared drawings that carry visible Excalidraw attribution. Today no export carries attribution, so the rate starts at 0%.
 
-**What she asked for, in her priority order:**
+**Her priorities**, as Lady D confirmed with her after the kickoff (Dec 16 follow-up):
 
-1. Visible attribution on every export: PNG, SVG, copy and paste (and PDF and screenshots where possible).
-2. On by default, but removable in one click. No paywall.
-3. Placed so it's hard to crop off.
-4. Clickable where the format allows it, linking back to Excalidraw.
-5. Social media content later, as bonus work.
+1. **A watermark on the board in the app, with a switch** so users can turn it off. This covers screenshots, which an export badge can't reach.
+2. **A badge on exports** with Excalidraw's name and a clickable link back to excalidraw.com.
+3. **Social media content**, as bonus work.
+
+**Her rules for both:** on by default but removable in one click, never mandatory or paid-only, and placed so it's hard to crop off.
 
 ---
 
@@ -35,7 +39,57 @@ My approach: build on what already exists instead of starting from scratch, fix 
 2. **Fixed the cropping problem.** #12185 puts the badge in a strip *below* the drawing, so one crop removes it and leaves the drawing untouched. My branch moves the badge **inside the drawing, into the first free corner** (bottom-right, then bottom-left, top-right, top-left). Cropping it out now means cutting into the drawing. If every corner has shapes, it falls back to the strip, so it never covers anything.
 3. **Made the KPI measurable.** Every export and every Copy as PNG/SVG sends one analytics event marked "badge on" or "badge off". Avni's brand visibility rate is the share of exports marked "badge on". I wrote tests that send real exports and check the right event goes out.
 4. **Matched the team's spec.** The badge now reads **"Generated in Excalidraw"**, and hovering the SVG badge shows **"Open in Excalidraw"**, as in Ishmam's spec. The switch in the export dialog is **"Give Excalidraw a nod"**: on by default on excalidraw.com, off for apps that embed Excalidraw.
-5. **Wrote the PRD.** Problem, solution, goals, out-of-scope and requirements, based on what Avni told us, including the tracking requirements.
+5. **Wrote the PRD.** Problem, solution, goals, out-of-scope and requirements, based on what Avni told us, including the tracking requirements. Huma's PRD and mine were merged, and the team now works from Lady D's v2, which I brought up to date on Dec 17.
+6. **Built the watermark on the board,** Avni's top priority, in two versions she can choose from: a corner badge or a faint "Excalidraw" across the center, each with a switch.
+7. **Tested my teammates' watermark work** and put every demo on one Trello card so Avni can pick a version.
+
+---
+
+## Board watermark switch and team testing: December 17, 2026
+
+**Ishmam's feedback, done.** Ishmam liked the LED switch and asked for changes before the demo. On the new [`canvas-watermark-toggle`](https://github.com/abheeshudhungana-source/excalidraw/tree/canvas-watermark-toggle) branch, built on his newest code (`sync/watermark-core`):
+
+| His ask | What I did |
+|---|---|
+| The toolbar moves when the switch flips | Fixed: I measured the switch and toolbar before and after flipping, and nothing moves. |
+| The LED looks louder than the rest of Excalidraw | Replaced it with Excalidraw's own switch on a white panel labelled **Watermark**. |
+| "Help us stay free" could read as a guilt trip | The hover text now just says what it does: show "Generated in Excalidraw" on the board and on exported images. |
+| Drop the excalidraw.com link | Removed. |
+| Keep his contrast until Avni decides | Kept. |
+| Track board flips separately from exports | Board flips are now counted as `source:canvas`. |
+
+I built it without installing anything new: the branch reuses the packages already on my computer.
+
+**Tests:** 5 new tests pass, and 185 of 186 app and export tests pass. The one failure is an existing collaboration test that also fails without my change. Lint is clean.
+
+| | |
+|---|---|
+| Switch on: the badge sits in a free corner of the board | ![](screenshots/18-watermark-switch-on-badge-on-board.jpg) |
+| Switch off: the badge is gone and nothing else moves | ![](screenshots/19-watermark-switch-off-nothing-moves.jpg) |
+
+**Testing Ishmam's watermark branches.** I tested his export dialog fixes (`ux/attribution-switch`) and the watermark core (`sync/watermark-core`) on my machine:
+
+- His 30 tests pass, plus the 187 snapshot and export tests he touched. Lint is clean.
+- The switch has its own card above PNG, SVG and Copy, with a visible caption. When off, the card turns gray and says no credit will be added. Screen readers announce the caption, and it's readable in dark mode.
+- The SVG badge links to excalidraw.com with "Open in Excalidraw" on hover, and copied images carry the same link. Both links carry a source tag, so visits from the badge can be counted. Turning the switch off removes the link too.
+- **One bug:** the dialog's columns jump about 150 px when the switch flips. It comes from the new caption; his older branch doesn't do it.
+
+| | |
+|---|---|
+| Ishmam's credit card, on | ![](screenshots/20-ishmam-credit-card-on.jpg) |
+| Off: gray card, no badge, and the columns have jumped | ![](screenshots/21-ishmam-credit-card-off-layout-jumps.jpg) |
+
+**Options for Avni.** All the demos are on one Trello card, [Watermark options for Avni to choose from](https://trello.com/c/52jlV9gS), with 13 screenshots:
+- **Option A:** a "Generated in Excalidraw" corner badge with a plain Watermark switch, on the newest code.
+- **Option B:** a faint "Excalidraw" across the center of the drawing, with the LED switch.
+- **Strength levels:** Faint, Medium or Strong, for either option.
+
+**PRD v2 updated.** I brought the team PRD up to date:
+- the in-app watermark is marked built
+- the source tag is marked built
+- every requirement has a priority again
+- Avni's four open choices are listed
+- today's test results are added
 
 ---
 
@@ -120,16 +174,15 @@ A watermark switch you can see and flip without opening the export dialog.
 | "Keep it on?" reminder after turning the badge off | ![](screenshots/16-keep-it-on-reminder.jpg) |
 | Corner version: the badge on the board | ![](screenshots/17-corner-badge-on-board.jpg) |
 
-**Still open:**
-- The client should approve the "Help us stay free" wording and seeing a watermark on the board while drawing. They asked for it on exports, not on the board.
-- Ishmam hasn't said yet whether I can build on his Center branch.
-- The team still has to pick one version, Corner or Center, and move the code into this repo.
+**Update (Dec 17):** Ishmam OK'd building on his Center branch. Avni's follow-up made the watermark on the board her top priority. After Ishmam's feedback, the LED switch and the "Help us stay free" wording were replaced on the newer `canvas-watermark-toggle` branch (see the December 17 section above).
 
 ---
 
 ## What I want to do next
 
-- **Count visits that come from the badge.** Add a source tag to the badge link so Avni can see how many people click through, not just how many exports carry the badge.
+- **Get Avni's choices:** Corner or Center, which strength, on by default on the board, and whether to keep the "Keep it on?" note. Then build the chosen version on the newest code.
+- **Fix the dialog's layout jump** in Ishmam's export card, or help him fix it.
+- **Move the switch onto Ishmam's `ux/attribution-switch` branch,** then move the code into this team repo.
 - **A "share image" button.** Excalidraw's Share button today only shares a live-collaboration link. If the team builds a button that shares the image itself, it should carry the badge.
 - **Get Avni's baseline and target** for the brand visibility rate, and show her the before and after.
 - **Suggest the corner placement on PR #12185** to its author, once the team and Avni agree.
@@ -145,3 +198,4 @@ A watermark switch you can see and flip without opening the export dialog.
 | Dec 16, 2026 | Kickoff with Avni. Found PR #12185, built the corner placement, added badge and KPI tracking tests, tested everything by hand, drafted the PRD, posted the results on Trello, and matched the badge wording to the team spec. |
 | Dec 16, 2026 | Peer-tested Huma's work: her FontPicker flaky-test fix ([#13036](https://github.com/excalidraw/excalidraw/pull/13036)) checks out, and her align-frames feature works but has one arrow bug, which I reported to her. |
 | Dec 16–17, 2026 | Built the retro LED watermark switch, the on-board watermark, the "Keep it on?" reminder and the excalidraw.com link, then moved the switch onto Ishmam's Center style and lowered its contrast. Sent Ishmam the demo. |
+| Dec 17, 2026 | Made Ishmam's six requested changes on a new branch built on his newest code. Tested both of his watermark branches and found the dialog layout jump. Put all the demos on one Trello card for Avni, and updated the team PRD v2. |
