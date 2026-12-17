@@ -9,6 +9,23 @@ My log for the Excalidraw client project: what I built for Avni's brand-visibili
 
 ---
 
+## What I built: December 17, 2026
+
+Excalidraw rewrote its export code in October ([#12347](https://github.com/excalidraw/excalidraw/pull/12347)), so the December 16 branches can't merge as they are. Today I moved the core onto current Excalidraw and fixed the export switch using the [Laws of UX](https://lawsofux.com/). Both branches are in this team repo.
+
+| Branch | What it adds |
+|---|---|
+| [`sync/watermark-core`](https://github.com/Pursuit-Org/team2-excalidraw-l3-nov-26/tree/sync/watermark-core) | The corner badge, hover link, clickable SVG and pasted images, the on/off switch and on/off tracking, rebuilt on Excalidraw's current export code. ✅ 15 attribution tests and 43 export tests pass. |
+| [`ux/attribution-switch`](https://github.com/Pursuit-Org/team2-excalidraw-l3-nov-26/tree/ux/attribution-switch) | The "Give Excalidraw a nod" switch gets its own card just above PNG / SVG / Copy, so it stands out without being loud. A caption says what it adds (no more hover-only tooltip); when off, the card turns gray and says no credit will be added. Readable in dark mode; screen readers read the caption. ✅ 30 tests, typecheck and lint pass. |
+
+UX laws behind the switch fix: Von Restorff effect (it looked like every other switch), serial position (it was buried mid-list), proximity (now next to the buttons it changes), recognition over recall (caption instead of hover), and visible system status (clear off state). See screenshot 11.
+
+Also today:
+
+- **Feature roadmap:** [AGD_Feature_Roadmap_Excalidraw_Attribution.docx](AGD_Feature_Roadmap_Excalidraw_Attribution.docx), milestones Day 15 to 20, risks, and what we cut first.
+- **Decisions for Avni:** drafted 8 decisions (board watermark default, look, switch name, wording, KPI targets, source tag, print-to-PDF, live tracking) for her to answer by Dec 19.
+- **Abheeshu's board switch** ([`canvas-watermark-toggle`](https://github.com/abheeshudhungana-source/excalidraw/tree/canvas-watermark-toggle)) now builds on `sync/watermark-core`. I reviewed it for UX issues.
+
 ## What I built: December 16, 2026
 
 Avni wants every exported drawing to carry visible, hard-to-crop, removable Excalidraw attribution that links back where it can. I started from the open draft PR [#12185](https://github.com/excalidraw/excalidraw/pull/12185) (an "excalidraw.com" badge below the drawing) and built on it, with Lady D's ideas list as the guide. **Each feature is on its own branch** in my fork; each branch builds on the one before it.
@@ -83,18 +100,20 @@ All run on my Windows PC.
 | ![05](screenshots/05-before-after-crop-light.png) 05: Before (#12185 strip) vs after (corner), light | ![06](screenshots/06-before-after-crop-dark.png) 06: Same, dark mode |
 | ![07](screenshots/07-share-button-in-export-dialog.png) 07: Share button in the export dialog | ![08](screenshots/08-export-dialog-style-corner-center.png) 08: Style: Corner · Center |
 | ![09](screenshots/09-center-watermark-levels.png) 09: Center watermark, three levels | ![10](screenshots/10-center-watermark-behind-drawing-and-dark.png) 10: Behind the drawing, and dark mode |
+| ![11](screenshots/11-credit-switch-before-after.png) 11: Export switch before and after the UX fix (light and dark, on and off) | |
 
 ---
 
 ## Overlap with Abheeshu
 
-Abheeshu built the same corner placement independently on [`attribution-corner`](https://github.com/abheeshudhungana-source/excalidraw/tree/attribution-corner), plus KPI tracking tests. We should agree on one corner implementation before suggesting it on #12185. My Share button, watermark levels and README badge can sit on top of whichever we choose.
+Abheeshu built the same corner placement on [`attribution-corner`](https://github.com/abheeshudhungana-source/excalidraw/tree/attribution-corner). As of December 17 his board switch builds on my `sync/watermark-core`, so we're settling on one implementation. Still open: one name for the setting ("Watermark" on the board, "Give Excalidraw a nod" in the export dialog).
 
 ## What's next
 
-- Make the Center watermark a little stronger in dark mode, so Faint stays visible.
-- Agree with the team on one corner implementation.
-- Show Avni the before/after and the three levels; ask whether she wants Faint as the default.
+- Get Avni's answers on the 8 decisions by Dec 19, especially whether the badge shows on the board by default.
+- Abheeshu moves his board switch onto `ux/attribution-switch` and fixes the review points (one name, recalculating on every scroll).
+- Check the switch card on a phone-size screen.
+- Port the Share button, watermark levels and Center style only if Avni wants them; they're first on the roadmap's cut list.
 - Suggest the changes to MITRAKER, the author of #12185, instead of opening a competing PR.
 
 ---
@@ -107,3 +126,4 @@ Abheeshu built the same corner placement independently on [`attribution-corner`]
 | Dec 7–13, 2026 | 7 more fixes and 7 chart and editor features, each with its own issue and PR. |
 | Dec 16, 2026 | Kickoff with Avni. Tested and reviewed PR #12185, then built the corner watermark, hover tooltip, Share button, watermark levels and README badge, each on its own branch. |
 | Dec 16, 2026 | Added the Center watermark style from Lady D's mockup, on its own branch. |
+| Dec 17, 2026 | Moved the watermark core onto current Excalidraw (`sync/watermark-core`), fixed the export switch with the Laws of UX (`ux/attribution-switch`), wrote the feature roadmap and the decisions for Avni, and reviewed Abheeshu's board switch. |
