@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -36,7 +37,13 @@ import {
 } from "../scene/export";
 
 import { useApp } from "./App.context";
-import { copyIcon, DeviceDesktopIcon, downloadIcon, helpIcon } from "./icons";
+import {
+  copyIcon,
+  DeviceDesktopIcon,
+  downloadIcon,
+  ExcalLogo,
+  helpIcon,
+} from "./icons";
 import { Dialog } from "./Dialog";
 import { RadioGroup } from "./RadioGroup";
 import { Switch } from "./Switch";
@@ -372,24 +379,6 @@ const ImageExportModal = ({
           />
         </ExportSetting>
         <ExportSetting
-          label={attributionLabel.label}
-          tooltip={attributionLabel.tooltip}
-          name="exportAttributionSwitch"
-        >
-          <Switch
-            name="exportAttributionSwitch"
-            checked={exportWithAttribution}
-            onChange={(checked) => {
-              setExportWithAttribution(checked);
-              actionManager.executeAction(
-                actionChangeExportWithAttribution,
-                "ui",
-                checked,
-              );
-            }}
-          />
-        </ExportSetting>
-        <ExportSetting
           label={t("imageExportDialog.label.embedScene")}
           tooltip={t("imageExportDialog.tooltip.embedScene")}
           name="exportEmbedSwitch"
@@ -457,6 +446,57 @@ const ImageExportModal = ({
             )}
           </div>
         </ExportSetting>
+
+        <div
+          className={clsx("ImageExportModal__settings__attribution", {
+            "ImageExportModal__settings__attribution--off":
+              !exportWithAttribution,
+          })}
+          data-testid="image-export-attribution"
+        >
+          <div className="ImageExportModal__settings__attribution__row">
+            <label
+              htmlFor="exportAttributionSwitch"
+              className="ImageExportModal__settings__attribution__label"
+            >
+              <span
+                className="ImageExportModal__settings__attribution__icon"
+                aria-hidden="true"
+              >
+                {ExcalLogo}
+              </span>
+              {attributionLabel.label}
+            </label>
+            <Switch
+              name="exportAttributionSwitch"
+              checked={exportWithAttribution}
+              describedBy={
+                attributionLabel.captionOn
+                  ? "exportAttributionCaption"
+                  : undefined
+              }
+              onChange={(checked) => {
+                setExportWithAttribution(checked);
+                actionManager.executeAction(
+                  actionChangeExportWithAttribution,
+                  "ui",
+                  checked,
+                );
+              }}
+            />
+          </div>
+          {attributionLabel.captionOn && (
+            <p
+              id="exportAttributionCaption"
+              className="ImageExportModal__settings__attribution__caption"
+              aria-live="polite"
+            >
+              {exportWithAttribution
+                ? attributionLabel.captionOn
+                : attributionLabel.captionOff}
+            </p>
+          )}
+        </div>
 
         <div className="ImageExportModal__settings__buttons">
           <FilledButton

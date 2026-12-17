@@ -135,8 +135,15 @@ export const getExportAttributionLabel = () =>
     ? {
         label: t("imageExportDialog.label.attribution"),
         tooltip: t("imageExportDialog.tooltip.attribution"),
+        captionOn: t("imageExportDialog.caption.attributionOn"),
+        captionOff: t("imageExportDialog.caption.attributionOff"),
       }
-    : { label: t("labels.addWatermark"), tooltip: undefined };
+    : {
+        label: t("labels.addWatermark"),
+        tooltip: undefined,
+        captionOn: undefined,
+        captionOff: undefined,
+      };
 
 export const actionChangeExportWithAttribution = register<
   AppState["exportWithAttribution"]
