@@ -90,6 +90,43 @@ Screenshots 01–10 were taken before the wording change, so their badge still r
 
 ---
 
+## Watermark toggle: December 16–17, 2026
+
+A watermark switch you can see and flip without opening the export dialog.
+
+**What I built:**
+- **Retro LED switch** in the top-right of the board. It glows green **ON** or dark red **OFF**, and hovering shows **"Help us stay free"**. It flips the same "Give Excalidraw a nod" setting as the export dialog, so the two always match, and every flip is tracked as badge on or off for the client's KPI.
+- **Watermark on the board.** While the switch is on, the board shows the same watermark the export will use, in the same spot, and it follows zoom and scroll. It can't be clicked, so it never gets in the way of drawing.
+- **"↗ excalidraw.com" link** next to the switch, shown only while the watermark is on. It opens excalidraw.com in a new tab.
+- **"Keep it on?" reminder.** Turning the badge off in the export dialog shows a one-line nudge with a "Keep it on" button. It never blocks exporting.
+- **Lower contrast for Ishmam's Center style.** Faint, Medium and Strong went from 8/14/22% to 6/11/16% opacity, about 1.08–1.23:1 contrast against white (WCAG contrast ratio, measured after blending).
+
+**Two versions, both on my fork:**
+
+| Branch | What it is |
+|---|---|
+| [center-led-toggle](https://github.com/abheeshudhungana-source/excalidraw/tree/center-led-toggle) | Ishmam's Center/Corner watermark with Faint/Medium/Strong levels, plus my LED switch, board watermark, link and lower contrast. The version I like best. |
+| [attribution-corner](https://github.com/abheeshudhungana-source/excalidraw/tree/attribution-corner) | My first version: the "Generated in Excalidraw" corner badge, with the LED switch, board watermark, "Keep it on?" reminder and KPI tracking tests. |
+
+**Tests:** all 60 app and export tests pass on `center-led-toggle`, and all 67 watermark and export tests pass on `attribution-corner`. Lint is clean, and the typecheck only shows 2 errors that were already in an unrelated Mermaid test.
+
+**Screenshots:**
+
+| | |
+|---|---|
+| LED on: Center watermark and the excalidraw.com link | ![](screenshots/13-led-on-center-watermark-and-link.jpg) |
+| LED off: watermark and link gone, "Help us stay free" on hover | ![](screenshots/14-led-off-watermark-and-link-gone.jpg) |
+| The export preview matches the board (Center, Strong) | ![](screenshots/15-export-preview-matches-board.jpg) |
+| "Keep it on?" reminder after turning the badge off | ![](screenshots/16-keep-it-on-reminder.jpg) |
+| Corner version: the badge on the board | ![](screenshots/17-corner-badge-on-board.jpg) |
+
+**Still open:**
+- The client should approve the "Help us stay free" wording and seeing a watermark on the board while drawing. They asked for it on exports, not on the board.
+- Ishmam hasn't said yet whether I can build on his Center branch.
+- The team still has to pick one version, Corner or Center, and move the code into this repo.
+
+---
+
 ## What I want to do next
 
 - **Count visits that come from the badge.** Add a source tag to the badge link so Avni can see how many people click through, not just how many exports carry the badge.
@@ -107,3 +144,4 @@ Screenshots 01–10 were taken before the wording change, so their badge still r
 | Dec 7, 2026 | Tested Ishmam's first chart and paste fixes and Lady D's chart paste fix ([#12884](https://github.com/excalidraw/excalidraw/pull/12884)). |
 | Dec 16, 2026 | Kickoff with Avni. Found PR #12185, built the corner placement, added badge and KPI tracking tests, tested everything by hand, drafted the PRD, posted the results on Trello, and matched the badge wording to the team spec. |
 | Dec 16, 2026 | Peer-tested Huma's work: her FontPicker flaky-test fix ([#13036](https://github.com/excalidraw/excalidraw/pull/13036)) checks out, and her align-frames feature works but has one arrow bug, which I reported to her. |
+| Dec 16–17, 2026 | Built the retro LED watermark switch, the on-board watermark, the "Keep it on?" reminder and the excalidraw.com link, then moved the switch onto Ishmam's Center style and lowered its contrast. Sent Ishmam the demo. |
