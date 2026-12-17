@@ -159,10 +159,15 @@ export const renderTiledPng = async ({
   height,
   onProgress,
   allowLargeScene,
+  overlay,
 }: {
   scene: StaticSceneRenderConfig;
   width: number;
   height: number;
+  /** drawn over each tile, e.g. the attribution badge */
+  overlay?:
+    | ((canvas: HTMLCanvasElement, offsetX: number, offsetY: number) => void)
+    | null;
   onProgress?: (fraction: number) => void;
   allowLargeScene?: boolean;
 }) => {
@@ -220,6 +225,7 @@ export const renderTiledPng = async ({
           },
         }),
       );
+      overlay?.(canvas, x - BLEED, y - BLEED);
       const { data } = context.getImageData(BLEED, BLEED, w, h);
       // Without memory, or once lost, a canvas can read as transparent rather
       // than throw. Check that a pixel drawn in the margin can be read back.
