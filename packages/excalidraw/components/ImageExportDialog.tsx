@@ -170,7 +170,7 @@ const ImageExportModal = ({
     appStateSnapshot.exportAttributionStrength,
   );
   const [attributionLink, setAttributionLink] = useState(
-    appStateSnapshot.exportAttributionLink !== false,
+    !!appStateSnapshot.exportAttributionLink,
   );
   const attributionLabel = getExportAttributionLabel();
   const confirmClipboardSize =
@@ -536,7 +536,7 @@ const ImageExportModal = ({
           />
         )}
         {renderError && <ErrorCanvasPreview />}
-        {exportWithAttribution && attributionLink && (
+        {attributionLink && (
           <div
             className="ImageExportModal__preview__link"
             data-testid="export-attribution-link-note"
@@ -711,9 +711,12 @@ const ImageExportModal = ({
                 attributionLabel.captionOn,
                 attributionLabel.captionCenter,
                 attributionLabel.captionOff,
-              ];
+                attributionLabel.captionLinkOnly,
+              ].filter((caption): caption is string => !!caption);
               const current = !exportWithAttribution
-                ? attributionLabel.captionOff
+                ? attributionLink && attributionLabel.captionLinkOnly
+                  ? attributionLabel.captionLinkOnly
+                  : attributionLabel.captionOff
                 : attributionStyle === "center"
                 ? attributionLabel.captionCenter
                 : attributionLabel.captionOn;
@@ -806,28 +809,29 @@ const ImageExportModal = ({
                 />
               </div>
             )}
-            <div className="ImageExportModal__attribution__option">
-              <span
-                className="ImageExportModal__attribution__optionLabel"
-                title={t("imageExportDialog.tooltip.attributionLink")}
-              >
-                {t("imageExportDialog.label.attributionLink")}
-              </span>
-              <LedSwitch
-                name="exportAttributionLink"
-                label="LINK"
-                ariaLabel={t("imageExportDialog.label.attributionLink")}
-                checked={attributionLink}
-                onChange={(checked) => {
-                  setAttributionLink(checked);
-                  actionManager.executeAction(
-                    actionChangeExportAttributionLink,
-                    "ui",
-                    checked,
-                  );
-                }}
-              />
-            </div>
+          </div>
+          {/* outside the options above: the link works with the credit off */}
+          <div className="ImageExportModal__attribution__option ImageExportModal__attribution__link">
+            <span
+              className="ImageExportModal__attribution__optionLabel"
+              title={t("imageExportDialog.tooltip.attributionLink")}
+            >
+              {t("imageExportDialog.label.attributionLink")}
+            </span>
+            <LedSwitch
+              name="exportAttributionLink"
+              label="LINK"
+              ariaLabel={t("imageExportDialog.label.attributionLink")}
+              checked={attributionLink}
+              onChange={(checked) => {
+                setAttributionLink(checked);
+                actionManager.executeAction(
+                  actionChangeExportAttributionLink,
+                  "ui",
+                  checked,
+                );
+              }}
+            />
           </div>
         </div>
       </div>

@@ -150,6 +150,7 @@ export const getExportAttributionLabel = () =>
         captionOn: t("imageExportDialog.caption.attributionOn"),
         captionCenter: t("imageExportDialog.caption.attributionCenter"),
         captionOff: t("imageExportDialog.caption.attributionOff"),
+        captionLinkOnly: t("imageExportDialog.caption.attributionLinkOnly"),
       }
     : {
         label: t("labels.addWatermark"),
@@ -157,6 +158,7 @@ export const getExportAttributionLabel = () =>
         captionOn: undefined,
         captionCenter: undefined,
         captionOff: undefined,
+        captionLinkOnly: undefined,
       };
 
 export const actionChangeExportAttributionStyle = register<

@@ -15,11 +15,16 @@ export const getTEXtChunk = async (
   blob: Blob,
 ): Promise<{ keyword: string; text: string } | null> => {
   const chunks = decodePng(new Uint8Array(await blobToArrayBuffer(blob)));
-  const metadataChunk = chunks.find((chunk) => chunk.name === "tEXt");
-  if (metadataChunk) {
-    return tEXt.decode(metadataChunk.data);
-  }
-  return null;
+  const texts = chunks
+    .filter((chunk) => chunk.name === "tEXt")
+    .map((chunk) => tEXt.decode(chunk.data));
+  // a PNG can also carry other text, such as the "Made with Excalidraw"
+  // description, so prefer the scene's own chunk
+  return (
+    texts.find((text) => text.keyword === MIME_TYPES.excalidraw) ??
+    texts[0] ??
+    null
+  );
 };
 
 // Frame one chunk at a time. png-chunks-encode assembles the entire file
@@ -84,6 +89,33 @@ export const encodePngMetadata = async ({
     [
       blob.slice(0, -pngEnd.length),
       encodePngChunk(metadataChunk.name, metadataChunk.data),
+      pngEnd,
+    ],
+    { type: MIME_TYPES.png },
+  );
+};
+
+/** Adds a plain text chunk (e.g. "Description") before the PNG's end. */
+export const addPngTextChunk = async ({
+  blob,
+  keyword,
+  text,
+}: {
+  blob: Blob;
+  keyword: string;
+  text: string;
+}) => {
+  const end = new Uint8Array(
+    await blobToArrayBuffer(blob.slice(-pngEnd.length)),
+  );
+  if (!pngEnd.every((byte, i) => byte === end[i])) {
+    throw new Error("Missing PNG end chunk");
+  }
+  const chunk = tEXt.encode(keyword, text);
+  return new Blob(
+    [
+      blob.slice(0, -pngEnd.length),
+      encodePngChunk(chunk.name, chunk.data),
       pngEnd,
     ],
     { type: MIME_TYPES.png },

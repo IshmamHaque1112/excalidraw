@@ -54,10 +54,38 @@ export const getExportAttributionUrl = (
 export const getAttributionTrackingLabel = (appState: {
   exportWithAttribution: boolean;
   exportAttributionStyle?: "corner" | "center";
+  exportAttributionLink?: boolean;
 }) =>
-  appState.exportWithAttribution
-    ? `attribution:on | style:${appState.exportAttributionStyle ?? "corner"}`
-    : "attribution:off";
+  `${
+    appState.exportWithAttribution
+      ? `attribution:on | style:${appState.exportAttributionStyle ?? "corner"}`
+      : "attribution:off"
+  }${
+    // the link is counted separately, so exports that carry only the link
+    // (no visible credit) show up too
+    typeof appState.exportAttributionLink === "boolean"
+      ? ` | link:${appState.exportAttributionLink ? "on" : "off"}`
+      : ""
+  }`;
+
+/** text that goes with the excalidraw.com link when there's no visible mark */
+export const EXPORT_ATTRIBUTION_LINK_TEXT = "Made with Excalidraw";
+
+export const getAttributionLinkDescription = (
+  format: ExportAttributionFormat,
+) => `${EXPORT_ATTRIBUTION_LINK_TEXT}: ${getExportAttributionUrl(format)}`;
+
+/**
+ * Link-only credit for an SVG: no visible mark, but the file's description
+ * says it was made with Excalidraw and where to find it.
+ */
+export const addAttributionLinkToSvg = (svgRoot: SVGSVGElement) => {
+  const desc = svgRoot.ownerDocument.createElementNS(SVG_NS, "desc");
+  desc.setAttribute("class", "excalidraw-attribution-link");
+  desc.textContent = getAttributionLinkDescription("svg");
+  // a <desc> belongs first, so screen readers and tools find it
+  svgRoot.insertBefore(desc, svgRoot.firstChild);
+};
 
 /** Excalidraw logo mark (pencil), drawn in a 40×40 box */
 export const EXCALIDRAW_LOGO_ICON_VIEWBOX = 40;

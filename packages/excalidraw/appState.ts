@@ -133,7 +133,8 @@ export const getDefaultAppState = (
     exportWithAttribution: false,
     exportAttributionStyle: "corner",
     exportAttributionStrength: "faint",
-    exportAttributionLink: true,
+    // off for the npm package; excalidraw.com turns it on by default
+    exportAttributionLink: false,
     exportWithDarkMode: false,
     fileHandle: null,
     gridSize: DEFAULT_GRID_SIZE,

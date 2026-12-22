@@ -91,6 +91,7 @@ import {
   renderCenterWatermarkToSvg,
   renderExportAttributionToCanvas,
   renderExportAttributionToSvg,
+  addAttributionLinkToSvg,
 } from "./exportAttribution";
 
 import type {
@@ -418,10 +419,10 @@ type ExportSceneBaseConfig = {
    */
   attributionStrength?: ExportAttributionStrength;
   /**
-   * With `attribution`: false keeps the mark but drops its excalidraw.com
-   * link in SVGs.
-   *
-   * @default true
+   * The excalidraw.com link. With `attribution`, false keeps the mark but
+   * drops its link in SVGs (default: linked). Without `attribution`, true
+   * adds the link alone: no visible mark, a "Made with Excalidraw" <desc> in
+   * the SVG (default: off).
    */
   attributionLink?: boolean;
   /**
@@ -1604,6 +1605,10 @@ const exportToSvg = async ({
       format: "svg",
       link: cfg.attributionLink !== false,
     });
+  }
+  // link without the visible credit (must be asked for explicitly)
+  if (!cfg.attribution && cfg.attributionLink === true) {
+    addAttributionLinkToSvg(svgRoot);
   }
 
   // ---------------------------------------------------------------------------

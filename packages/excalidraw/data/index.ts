@@ -40,11 +40,12 @@ import { isPngSizeSupported } from "../scene/tiledPng";
 import {
   EXPORT_ATTRIBUTION_LINK_TITLE,
   EXPORT_WATERMARK_TEXT,
+  getAttributionLinkDescription,
   getExportAttributionUrl,
 } from "../scene/exportAttribution";
 
 import { fileSave, stoppableFileSave } from "./filesystem";
-import { encodePngMetadata } from "./image";
+import { addPngTextChunk, encodePngMetadata } from "./image";
 import { serializeAsJSON } from "./json";
 
 import type { FontResolvers } from "../fonts";
@@ -158,7 +159,7 @@ export const exportCanvas = async (
     attribution: appState.exportWithAttribution,
     attributionStyle: appState.exportAttributionStyle,
     attributionStrength: appState.exportAttributionStrength,
-    attributionLink: appState.exportAttributionLink !== false,
+    attributionLink: !!appState.exportAttributionLink,
   };
 
   if (type === "svg" || type === "clipboard-svg") {
@@ -215,12 +216,15 @@ export const exportCanvas = async (
         pngOptions,
         // with the badge on, also copy a linked version so rich-text apps
         // paste an image that opens excalidraw.com
-        appState.exportWithAttribution &&
-          appState.exportAttributionLink !== false
+        // (the link follows its own switch, credit or not)
+        appState.exportAttributionLink
           ? {
               href: getExportAttributionUrl(
                 "clipboard",
-                appState.exportAttributionStyle,
+                // tagged as Center only when that mark is actually on it
+                appState.exportWithAttribution
+                  ? appState.exportAttributionStyle
+                  : "corner",
               ),
               alt: `Diagram ${EXPORT_WATERMARK_TEXT.charAt(
                 0,
@@ -298,15 +302,22 @@ export const exportCanvas = async (
     });
     // the browser's own encoder can't be stopped midway
     checkStopped();
-    if (!appState.exportEmbedScene) {
-      return blob;
-    }
     // Don't leave this to `exportScene`, which restores the elements first.
     // That alters the ones we can't render, such as extremely long lines.
-    return encodePngMetadata({
-      blob,
-      metadata: serializeAsJSON(elements, appState, files, "local"),
-    });
+    const withScene = appState.exportEmbedScene
+      ? await encodePngMetadata({
+          blob,
+          metadata: serializeAsJSON(elements, appState, files, "local"),
+        })
+      : blob;
+    // a PNG can't hold a clickable link, so the link goes in its description
+    return appState.exportAttributionLink
+      ? addPngTextChunk({
+          blob: withScene,
+          keyword: "Description",
+          text: getAttributionLinkDescription("png"),
+        })
+      : withScene;
   };
   const options: Parameters<typeof stoppableFileSave>[1] = {
     description: "Export to PNG",

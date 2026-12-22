@@ -45,15 +45,15 @@ export const actionCopy = register<ClipboardEvent | null>({
 
     try {
       await copyToClipboard(elementsToCopy, app.files, event, {
-        // with the credit and its link on, plain copies carry the link too
-        source:
-          appState.exportWithAttribution &&
-          appState.exportAttributionLink !== false
-            ? getExportAttributionUrl(
-                "clipboard",
-                appState.exportAttributionStyle,
-              )
-            : undefined,
+        // with the link on, plain copies carry it too (credit or not)
+        source: appState.exportAttributionLink
+          ? getExportAttributionUrl(
+              "clipboard",
+              appState.exportWithAttribution
+                ? appState.exportAttributionStyle
+                : "corner",
+            )
+          : undefined,
       });
     } catch (error: any) {
       return {

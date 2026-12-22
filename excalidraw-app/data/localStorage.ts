@@ -38,9 +38,14 @@ export const importUsernameFromLocalStorage = (): string | null => {
  * excalidraw.com defaults that differ from the npm package. Used only when the
  * user hasn't saved their own choice yet.
  */
-export const APP_DEFAULT_APP_STATE: Pick<AppState, "exportWithAttribution"> = {
+export const APP_DEFAULT_APP_STATE: Pick<
+  AppState,
+  "exportWithAttribution" | "exportAttributionLink"
+> = {
   // "Generated in Excalidraw" badge on exports: on by default, one click off
   exportWithAttribution: true,
+  // excalidraw.com link on exports, with or without the visible credit
+  exportAttributionLink: true,
 };
 
 export const importFromLocalStorage = () => {

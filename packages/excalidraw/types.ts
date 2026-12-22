@@ -398,8 +398,9 @@ export interface AppState extends ElementsState {
   exportAttributionStyle: "corner" | "center";
   /** how visible the center watermark is */
   exportAttributionStrength: "faint" | "medium" | "strong";
-  /** while the credit is on, also link exports to excalidraw.com (SVG and
-   * pasted images); off keeps the mark without the link */
+  /** link exports to excalidraw.com, with or without the visible credit:
+   * the credit itself in SVGs, the pasted image, Cmd+C copies, and (when the
+   * credit is off, or always for PNGs) the file's own description */
   exportAttributionLink: boolean;
   exportWithDarkMode: boolean;
   exportScale: number;
